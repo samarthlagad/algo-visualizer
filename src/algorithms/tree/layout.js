@@ -1,46 +1,43 @@
-export function layoutTree(root, hGap = 54, vGap = 72, padding = 40) {
+// src/algorithms/tree/layout.js
+
+export function layoutTree(root, hGap = 54, vGap = 72, padding = 44) {
   const nodes = [];
   let inorderIndex = 0;
 
-  function traverse(node, depth, parentCoords = null) {
+  function traverse(node, depth) {
     if (!node) return;
+    traverse(node.left, depth + 1);
 
-    // 1. Left subtree
-    traverse(node.left, depth + 1, null);
-
-    // 2. Current node gets the next available horizontal slot
     const x = padding + inorderIndex * hGap;
     const y = padding + depth * vGap;
     inorderIndex += 1;
 
-    const entry = {
+    nodes.push({
+      id: node.id,
       value: node.value,
       x,
       y,
-      parentX: parentCoords ? parentCoords.x : null,
-      parentY: parentCoords ? parentCoords.y : null,
-    };
-    nodes.push(entry);
+      parentX: null,
+      parentY: null,
+    });
 
-    // 3. Right subtree (we now know this node's exact x/y to pass as parent)
-    traverse(node.right, depth + 1, { x, y });
+    traverse(node.right, depth + 1);
   }
 
-  traverse(root, 0, null);
+  traverse(root, 0);
 
-  // Backfill parent coordinates for left children (whose parent x wasn't known during pre-order)
-  const coordMap = new Map(nodes.map((n) => [n.value, { x: n.x, y: n.y }]));
-  
-  function attachParents(node, parentVal = null) {
+  const coordMap = new Map(nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
+
+  function attachParents(node, parentId = null) {
     if (!node) return;
-    if (parentVal !== null) {
-      const targetNode = nodes.find((n) => n.value === node.value);
-      const pCoord = coordMap.get(parentVal);
+    if (parentId !== null) {
+      const targetNode = nodes.find((n) => n.id === node.id);
+      const pCoord = coordMap.get(parentId);
       targetNode.parentX = pCoord.x;
       targetNode.parentY = pCoord.y;
     }
-    attachParents(node.left, node.value);
-    attachParents(node.right, node.value);
+    attachParents(node.left, node.id);
+    attachParents(node.right, node.id);
   }
 
   attachParents(root);

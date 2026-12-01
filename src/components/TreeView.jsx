@@ -1,6 +1,6 @@
 // src/components/TreeView.jsx
 import React from "react";
-import { layoutTree } from "../algorithms/tree/bst";
+import { layoutTree } from "../algorithms/tree/layout";
 
 export default function TreeView({
   root,
