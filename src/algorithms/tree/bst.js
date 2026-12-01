@@ -1,17 +1,22 @@
-// src/algorithms/tree/bst.js
+let nextNodeId = 1;
 
-export function createNode(value, left = null, right = null) {
-  return { value, left, right };
+export function createNode(value, left = null, right = null, id = null) {
+  return {
+    id: id ?? `node-${nextNodeId++}`,
+    value,
+    left,
+    right,
+  };
 }
 
 export function insert(root, value) {
   if (!root) return createNode(value);
-  if (value === root.value) return root; // Ignore duplicates
+  if (value === root.value) return root; // Duplicate policy: ignore
 
   if (value < root.value) {
-    return createNode(root.value, insert(root.left, value), root.right);
+    return createNode(root.value, insert(root.left, value), root.right, root.id);
   }
-  return createNode(root.value, root.left, insert(root.right, value));
+  return createNode(root.value, root.left, insert(root.right, value), root.id);
 }
 
 export function fromArray(values) {
@@ -34,8 +39,7 @@ export function getInsertSteps(root, value) {
   if (countNodes(root) >= 15) {
     steps.push({
       tree: root,
-      current: null,
-      target: null,
+      highlight: { current: null, visited: [], onStack: [] },
       message: "Tree reached maximum capacity (15 nodes).",
     });
     return steps;
@@ -45,8 +49,7 @@ export function getInsertSteps(root, value) {
     const nextTree = createNode(value);
     steps.push({
       tree: nextTree,
-      current: null,
-      target: value,
+      highlight: { current: null, visited: [nextTree.id], onStack: [] },
       message: `Tree is empty. Inserted ${value} as root.`,
     });
     return steps;
@@ -56,16 +59,14 @@ export function getInsertSteps(root, value) {
   while (curr) {
     steps.push({
       tree: root,
-      current: curr.value,
-      target: null,
+      highlight: { current: curr.id, visited: [], onStack: [] },
       message: `Comparing ${value} with ${curr.value}...`,
     });
 
     if (value === curr.value) {
       steps.push({
         tree: root,
-        current: curr.value,
-        target: null,
+        highlight: { current: curr.id, visited: [], onStack: [] },
         message: `${value} already exists. Duplicates are ignored.`,
       });
       return steps;
@@ -74,16 +75,14 @@ export function getInsertSteps(root, value) {
     if (value < curr.value) {
       steps.push({
         tree: root,
-        current: curr.value,
-        target: null,
+        highlight: { current: curr.id, visited: [], onStack: [] },
         message: `${value} < ${curr.value}, going left.`,
       });
       curr = curr.left;
     } else {
       steps.push({
         tree: root,
-        current: curr.value,
-        target: null,
+        highlight: { current: curr.id, visited: [], onStack: [] },
         message: `${value} > ${curr.value}, going right.`,
       });
       curr = curr.right;
@@ -91,17 +90,24 @@ export function getInsertSteps(root, value) {
   }
 
   const nextTree = insert(root, value);
+  // Find the newly created node ID for green target highlight
+  let insertedNode = nextTree;
+  while (insertedNode && insertedNode.value !== value) {
+    insertedNode = value < insertedNode.value ? insertedNode.left : insertedNode.right;
+  }
+
   steps.push({
     tree: nextTree,
-    current: null,
-    target: value,
+    highlight: {
+      current: null,
+      visited: insertedNode ? [insertedNode.id] : [],
+      onStack: [],
+    },
     message: `Inserted ${value} into the tree.`,
   });
 
   return steps;
 }
-
-// Add this to the bottom of src/algorithms/tree/bst.js
 
 export function layoutTree(root, hGap = 54, vGap = 72, padding = 44) {
   const nodes = [];
@@ -116,6 +122,7 @@ export function layoutTree(root, hGap = 54, vGap = 72, padding = 44) {
     inorderIndex += 1;
 
     nodes.push({
+      id: node.id,
       value: node.value,
       x,
       y,
@@ -128,18 +135,18 @@ export function layoutTree(root, hGap = 54, vGap = 72, padding = 44) {
 
   traverse(root, 0);
 
-  const coordMap = new Map(nodes.map((n) => [n.value, { x: n.x, y: n.y }]));
+  const coordMap = new Map(nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
 
-  function attachParents(node, parentVal = null) {
+  function attachParents(node, parentId = null) {
     if (!node) return;
-    if (parentVal !== null) {
-      const targetNode = nodes.find((n) => n.value === node.value);
-      const pCoord = coordMap.get(parentVal);
+    if (parentId !== null) {
+      const targetNode = nodes.find((n) => n.id === node.id);
+      const pCoord = coordMap.get(parentId);
       targetNode.parentX = pCoord.x;
       targetNode.parentY = pCoord.y;
     }
-    attachParents(node.left, node.value);
-    attachParents(node.right, node.value);
+    attachParents(node.left, node.id);
+    attachParents(node.right, node.id);
   }
 
   attachParents(root);

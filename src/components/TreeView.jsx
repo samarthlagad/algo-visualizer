@@ -2,7 +2,10 @@
 import React from "react";
 import { layoutTree } from "../algorithms/tree/bst";
 
-export default function TreeView({ root, current = null, target = null }) {
+export default function TreeView({
+  root,
+  highlight = { current: null, visited: [], onStack: [] },
+}) {
   const padding = 44;
   const nodes = layoutTree(root, 54, 72, padding);
 
@@ -14,30 +17,56 @@ export default function TreeView({ root, current = null, target = null }) {
     );
   }
 
+  const visitedSet = new Set(highlight.visited || []);
+  const stackSet = new Set(highlight.onStack || []);
+
   const maxX = Math.max(...nodes.map((n) => n.x)) + padding;
   const maxY = Math.max(...nodes.map((n) => n.y)) + padding;
 
-  const getNodeColors = (val) => {
-    if (val === target) {
-      return { fill: "#10b981", stroke: "#059669", text: "#ffffff" }; // Green
+  const getNodeStyle = (id) => {
+    if (id === highlight.current) {
+      return {
+        fill: "#f59e0b",   // Amber (active node)
+        stroke: "#fef3c7",
+        strokeWidth: "3",
+        text: "#ffffff",
+      };
     }
-    if (val === current) {
-      return { fill: "#f59e0b", stroke: "#d97706", text: "#ffffff" }; // Amber
+    if (visitedSet.has(id)) {
+      return {
+        fill: "#10b981",   // Emerald (visited / target)
+        stroke: "#059669",
+        strokeWidth: "2.5",
+        text: "#ffffff",
+      };
     }
-    return { fill: "#1e293b", stroke: "#64748b", text: "#f8fafc" }; // Slate
+    if (stackSet.has(id)) {
+      return {
+        fill: "#1e293b",   // Slate fill with bright sky outline (on call stack)
+        stroke: "#38bdf8",
+        strokeWidth: "3",
+        text: "#e0f2fe",
+      };
+    }
+    return {
+      fill: "#1e293b",     // Default slate
+      stroke: "#64748b",
+      strokeWidth: "2",
+      text: "#f8fafc",
+    };
   };
 
   return (
     <div className="w-full overflow-x-auto rounded-lg border border-slate-700 bg-slate-900/50 p-4">
       <svg
         viewBox={`0 0 ${Math.max(maxX, 300)} ${Math.max(maxY, 220)}`}
-        className="mx-auto block h-auto max-h-[460px] min-w-[300px]"
+        className="mx-auto block h-auto max-h-[440px] min-w-[300px]"
       >
         {/* Edges first */}
         {nodes.map((node) =>
           node.parentX !== null && node.parentY !== null ? (
             <line
-              key={`edge-${node.value}`}
+              key={`edge-${node.id}`}
               x1={node.parentX}
               y1={node.parentY}
               x2={node.x}
@@ -50,16 +79,16 @@ export default function TreeView({ root, current = null, target = null }) {
 
         {/* Nodes on top */}
         {nodes.map((node) => {
-          const colors = getNodeColors(node.value);
+          const style = getNodeStyle(node.id);
           return (
-            <g key={`node-${node.value}`}>
+            <g key={node.id}>
               <circle
                 cx={node.x}
                 cy={node.y}
                 r="20"
-                fill={colors.fill}
-                stroke={colors.stroke}
-                strokeWidth="2.5"
+                fill={style.fill}
+                stroke={style.stroke}
+                strokeWidth={style.strokeWidth}
                 className="transition-colors duration-200"
               />
               <text
@@ -67,7 +96,7 @@ export default function TreeView({ root, current = null, target = null }) {
                 y={node.y}
                 dy="0.35em"
                 textAnchor="middle"
-                fill={colors.text}
+                fill={style.text}
                 fontSize="13"
                 fontWeight="600"
               >
