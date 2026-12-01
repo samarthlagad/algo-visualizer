@@ -271,7 +271,6 @@ Open the local URL displayed in your terminal, typically:
 http://localhost:5173/
 ```
 
-<badge color="success">You're ready to explore AlgoVisualizer!</badge>
 
 ### Available Scripts
 
@@ -289,7 +288,7 @@ http://localhost:5173/
 |:---|:---|
 | **React 18+** | Component-based user interface |
 | **Vite 5+** | Development server and build tooling |
-| **Tailwind CSS 3+** | Utility-first styling |
+| **Tailwind CSS v4* | Utility-first styling |
 | **JavaScript (ES6+)** | Algorithm and application logic |
 | **React Hooks** | State and playback management |
 | **Git & GitHub** | Version control and collaboration |

@@ -1,54 +1,64 @@
+// src/hooks/usePlayer.js
 import { useState, useEffect, useCallback } from "react";
 
-export function usePlayer(totalSteps) {
+export function usePlayer(totalSteps, initialDelay = 650) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [delay, setDelay] = useState(500);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [delay, setDelay] = useState(initialDelay);
 
-  const lastIndex = Math.max(0, totalSteps - 1);
-  const isPlaying = playing && index < lastIndex;
+  const play = useCallback(() => {
+    setIndex((prev) => (prev >= totalSteps - 1 ? 0 : prev));
+    setIsPlaying(true);
+  }, [totalSteps]);
 
-  const next = useCallback(() => {
-    setIndex((i) => Math.min(i + 1, lastIndex));
-  }, [lastIndex]);
-
-  const prev = useCallback(() => {
-    setPlaying(false);
-    setIndex((i) => Math.max(i - 1, 0));
-  }, []);
-
-  const reset = useCallback(() => {
-    setPlaying(false);
-    setIndex(0);
+  const pause = useCallback(() => {
+    setIsPlaying(false);
   }, []);
 
   const togglePlay = useCallback(() => {
-    if (lastIndex === 0) return;
+    setIsPlaying((prev) => {
+      if (!prev && index >= totalSteps - 1) {
+        setIndex(0);
+      }
+      return !prev;
+    });
+  }, [index, totalSteps]);
 
-    if (!isPlaying && index >= lastIndex) {
-      setIndex(0);
-      setPlaying(true);
+  const next = useCallback(() => {
+    setIsPlaying(false);
+    setIndex((prev) => Math.min(prev + 1, Math.max(0, totalSteps - 1)));
+  }, [totalSteps]);
+
+  const prev = useCallback(() => {
+    setIsPlaying(false);
+    setIndex((prev) => Math.max(prev - 1, 0));
+  }, []);
+
+  const reset = useCallback(() => {
+    setIsPlaying(false);
+    setIndex(0);
+  }, []);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (index >= totalSteps - 1) {
+      setIsPlaying(false);
       return;
     }
 
-    setPlaying(!isPlaying);
-  }, [isPlaying, index, lastIndex]);
-
-  // Pure interval tick: only advances index
-  useEffect(() => {
-    if (!isPlaying) return;
-
-    const id = setInterval(() => {
-      setIndex((i) => Math.min(i + 1, lastIndex));
+    const timer = setTimeout(() => {
+      setIndex((prev) => prev + 1);
     }, delay);
 
-    return () => clearInterval(id);
-  }, [isPlaying, delay, lastIndex]);
+    return () => clearTimeout(timer);
+  }, [isPlaying, index, totalSteps, delay]);
 
   return {
     index,
     isPlaying,
     delay,
+    play,
+    pause,
     next,
     prev,
     reset,

@@ -24,9 +24,9 @@ const EMPTY_HIGHLIGHT = {
   successor: null,
 };
 
-function BSTSession({ steps, autoPlay, headerProps }) {
+function BSTSession({ steps, autoPlay }) {
   const player = usePlayer(steps.length);
-  const { stepIndex, play } = player;
+  const { index, play } = player;
 
   useEffect(() => {
     if (autoPlay && steps.length > 1) {
@@ -34,12 +34,10 @@ function BSTSession({ steps, autoPlay, headerProps }) {
     }
   }, [autoPlay, steps.length, play]);
 
-  const activeStep = steps[stepIndex] || steps[0];
+  const activeStep = steps[index] || steps[0];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-4">
-      {headerProps.renderHeader(activeStep.tree)}
-
+    <div className="space-y-5">
       {/* Status Message */}
       <div className="rounded-md border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-amber-300">
         {activeStep.message}
@@ -265,8 +263,9 @@ export default function BSTPage() {
       ? complexity?.bstDelete
       : complexity?.bst;
 
-  const renderHeader = (displayedTree) => (
-    <>
+  return (
+    <div className="mx-auto max-w-5xl space-y-5 p-4">
+      {/* Header & Policies */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-slate-100">
@@ -281,13 +280,23 @@ export default function BSTPage() {
 
         {activeComplexity && (
           <div className="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-300">
-            Avg: <span className="font-mono text-emerald-400">{activeComplexity.time.average}</span>{" "}
-            | Worst: <span className="font-mono text-amber-400">{activeComplexity.time.worst}</span>{" "}
-            | Space: <span className="font-mono text-sky-400">{activeComplexity.space}</span>
+            Avg:{" "}
+            <span className="font-mono text-emerald-400">
+              {activeComplexity.time.average}
+            </span>{" "}
+            | Worst:{" "}
+            <span className="font-mono text-amber-400">
+              {activeComplexity.time.worst}
+            </span>{" "}
+            | Space:{" "}
+            <span className="font-mono text-sky-400">
+              {activeComplexity.space}
+            </span>
           </div>
         )}
       </div>
 
+      {/* Legend */}
       <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Current
@@ -306,6 +315,7 @@ export default function BSTPage() {
         </span>
       </div>
 
+      {/* Action Bar */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-3">
         <form onSubmit={handleOperationSubmit} className="flex items-center gap-2">
           <select
@@ -382,18 +392,16 @@ export default function BSTPage() {
         </button>
 
         <div className="ml-auto text-xs text-slate-400">
-          Nodes: {countNodes(displayedTree)}/15 | Height: {height(displayedTree)}
+          Nodes: {countNodes(tree)}/15 | Height: {height(tree)}
         </div>
       </div>
-    </>
-  );
 
-  return (
-    <BSTSession
-      key={session.runId}
-      steps={session.steps}
-      autoPlay={session.autoPlay}
-      headerProps={{ renderHeader }}
-    />
+      {/* Keyed Playback Session */}
+      <BSTSession
+        key={session.runId}
+        steps={session.steps}
+        autoPlay={session.autoPlay}
+      />
+    </div>
   );
 }
