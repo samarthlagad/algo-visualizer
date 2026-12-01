@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import PageHeader from '../components/PageHeader';
+import Narration from '../components/Narration';
 import {
   fromArray,
   toArray,
@@ -23,8 +25,8 @@ function LinkedListVisualizer({ steps }) {
     isPlaying,
     delay,
     setDelay,
-    play,
-    pause,
+    togglePlay,
+    seek,
     next,
     prev,
     reset,
@@ -34,27 +36,21 @@ function LinkedListVisualizer({ steps }) {
 
   return (
     <div className="space-y-4">
-      <p
-        className={`text-sm font-medium ${
-          currentStep.error ? 'text-rose-400' : 'text-emerald-300'
-        }`}
-      >
-        {currentStep.message}
-      </p>
+      <Narration message={currentStep.message} tone={currentStep.error ? 'error' : 'info'} />
 
       <LinkedListView step={currentStep} />
 
       <PlayerControls
         isPlaying={isPlaying}
-        onPlay={play}
-        onPause={pause}
-        onNext={next}
-        onPrev={prev}
-        onReset={reset}
+        index={index}
+        total={steps.length}
         delay={delay}
+        onToggle={togglePlay}
+        onPrev={prev}
+        onNext={next}
+        onReset={reset}
+        onSeek={seek}
         onDelayChange={setDelay}
-        currentStep={index + 1}
-        totalSteps={steps.length}
       />
     </div>
   );
@@ -173,30 +169,23 @@ export default function LinkedListPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-slate-100">
-          {complexity.linkedList.name}
-        </h1>
-
-        <div className="flex gap-2">
-          <Button type="button" onClick={handleReset}>
-            Reset Sample
-          </Button>
-          <Button type="button" onClick={handleClear}>
-            Empty List
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title={complexity.linkedList.name}
+        subtitle="Each node holds a value and a pointer to the next node. Run an operation and follow the pointer."
+      >
+        <Button size="sm" onClick={handleReset}>Reset sample</Button>
+        <Button size="sm" variant="danger" onClick={handleClear}>Empty list</Button>
+      </PageHeader>
 
       {/* Operation Controls */}
       <form
         onSubmit={handleRun}
-        className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-900 p-4"
+        className="panel flex flex-wrap items-center gap-3 p-4"
       >
         <select
           value={operation}
           onChange={(e) => setOperation(e.target.value)}
-          className="rounded bg-slate-950 px-3 py-1.5 text-sm text-slate-200 ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500"
+          className="field"
         >
           <option value="insertHead">Insert at Head — O(1)</option>
           <option value="insertTail">Insert at Tail — O(n)</option>
@@ -208,25 +197,25 @@ export default function LinkedListPage() {
         </select>
 
         {needsIndex && (
-          <label className="flex items-center gap-1.5 text-xs text-slate-400">
+          <label className="flex items-center gap-1.5 text-xs text-muted">
             Index
             <input
               type="number"
               value={indexInput}
               onChange={(e) => setIndexInput(e.target.value)}
-              className="w-16 rounded bg-slate-950 px-2.5 py-1.5 font-mono text-sm text-white ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500"
+              className="field font-mono w-16"
             />
           </label>
         )}
 
         {needsValue && (
-          <label className="flex items-center gap-1.5 text-xs text-slate-400">
+          <label className="flex items-center gap-1.5 text-xs text-muted">
             Value
             <input
               type="number"
               value={valueInput}
               onChange={(e) => setValueInput(e.target.value)}
-              className="w-20 rounded bg-slate-950 px-2.5 py-1.5 font-mono text-sm text-white ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500"
+              className="field font-mono w-20"
             />
           </label>
         )}

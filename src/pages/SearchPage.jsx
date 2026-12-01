@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import PageHeader from '../components/PageHeader';
+import Narration from '../components/Narration';
 import { SEARCH_ALGORITHMS } from "../algorithms/searching";
 import { complexity } from '../data/complexity';
 import { generateArray } from '../utils/array';
@@ -102,59 +104,41 @@ function SearchVisualizer({
 
   return (
     <div className="space-y-5">
-      {/* Header, Algorithm Selector & Step Counter */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-100">{info.name}</h1>
-            {algo === 'binary' && (
-              <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-300 ring-1 ring-sky-500/30">
-                Sorted array required
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-slate-400">
-            {getSearchStatusLabel(step, parsedTarget, isValidTarget, algo)}
-          </p>
-        </div>
+      <PageHeader
+        title={info.name}
+        badge={algo === 'binary' ? 'Needs a sorted array' : undefined}
+        subtitle="Look for one value. Compare how many checks each strategy needs."
+      >
+        <select
+          aria-label="Search algorithm"
+          value={algo}
+          disabled={isPlaying}
+          onChange={(e) => onAlgoChange(e.target.value)}
+          className="field"
+        >
+          {Object.keys(SEARCH_ALGORITHMS).map((key) => (
+            <option key={key} value={key}>
+              {complexity[key].name}
+            </option>
+          ))}
+        </select>
+      </PageHeader>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={algo}
-            disabled={isPlaying}
-            onChange={(e) => onAlgoChange(e.target.value)}
-            className="rounded bg-slate-900 px-3 py-1.5 text-sm text-slate-200 ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {Object.keys(SEARCH_ALGORITHMS).map((key) => (
-              <option key={key} value={key}>
-                {complexity[key].name}
-              </option>
-            ))}
-          </select>
-
-          <span className="rounded bg-slate-900 px-3 py-1 font-mono text-sm text-slate-300">
-            Step {index + 1} / {steps.length}
-          </span>
-        </div>
-      </div>
+      <Narration
+        message={getSearchStatusLabel(step, parsedTarget, isValidTarget, algo)}
+      />
 
       {/* Search Bars */}
       <SearchBars step={step} />
 
-      {/* Result Summary Banner */}
-      <div className="rounded-lg bg-slate-900/60 px-4 py-2 text-center text-sm font-medium">
-        <span
-          className={
-            !isValidTarget
-              ? 'text-slate-400'
-              : lastStep.found !== null
-                ? 'text-emerald-400'
-                : 'text-rose-400'
-          }
-        >
-          {resultSummary}
-        </span>
-      </div>
+      {/* Result summary */}
+      <p
+        className={`panel px-4 py-2 text-center text-sm font-medium ${
+          !isValidTarget ? 'text-muted' : lastStep.found !== null ? 'text-good' : 'text-swap'
+        }`}
+      >
+        {resultSummary}
+      </p>
 
       {/* Shared Player Controls + Array Controls */}
       <PlayerControls
@@ -169,10 +153,10 @@ function SearchVisualizer({
         onDelayChange={setDelay}
       >
         <Button onClick={onGenerate} disabled={isPlaying}>
-          {algo === 'binary' ? 'New Sorted Array' : 'New Array'}
+          {algo === 'binary' ? 'New sorted array' : 'New array'}
         </Button>
 
-        <label className="ml-2 flex items-center gap-2 text-sm text-slate-300">
+        <label className="ml-2 flex items-center gap-2 text-sm text-muted">
           <span>Size: {size}</span>
           <input
             type="range"
@@ -181,7 +165,7 @@ function SearchVisualizer({
             value={size}
             disabled={isPlaying}
             onChange={(e) => onSizeChange(Number(e.target.value))}
-            className="accent-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="accent-brand disabled:cursor-not-allowed disabled:opacity-50"
           />
         </label>
       </PlayerControls>
@@ -248,9 +232,9 @@ export default function SearchPage() {
   return (
     <div className="space-y-4">
       {/* Target Controls live OUTSIDE the keyed visualizer so input never loses focus */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-900/70 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface p-3">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-slate-300">
+          <label className="flex items-center gap-2 text-sm text-muted">
             <span>Target:</span>
             <input
               type="number"
@@ -258,7 +242,7 @@ export default function SearchPage() {
               disabled={isPlaying}
               placeholder="e.g. 42"
               onChange={(e) => handleTargetChange(e.target.value)}
-              className="w-24 rounded bg-slate-950 px-3 py-1.5 font-mono text-sm text-white ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500 disabled:opacity-50"
+              className="field font-mono w-24"
             />
           </label>
 
@@ -267,7 +251,7 @@ export default function SearchPage() {
           </Button>
         </div>
 
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-muted">
           {algo === 'binary'
             ? 'Array is generated in ascending order for binary search'
             : isValidTarget

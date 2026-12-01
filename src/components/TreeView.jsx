@@ -1,5 +1,4 @@
 // src/components/TreeView.jsx
-import React from "react";
 import { layoutTree } from "../algorithms/tree/layout";
 
 export default function TreeView({
@@ -11,7 +10,7 @@ export default function TreeView({
 
   if (nodes.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/50 text-slate-400">
+      <div className="flex h-64 items-center justify-center rounded-lg border border-line-strong bg-surface text-muted">
         Tree is empty. Insert a number or generate a random tree.
       </div>
     );
@@ -28,54 +27,54 @@ export default function TreeView({
   const getNodeStyle = (id) => {
     if (id === highlight.deleting) {
       return {
-        fill: "#ef4444",   // Red (node being deleted)
-        stroke: "#fca5a5",
+        fill: "var(--color-swap)",   // Red (node being deleted)
+        stroke: "var(--color-swap)",
         strokeWidth: "3",
-        text: "#ffffff",
+        text: "var(--color-brand-ink)",
       };
     }
     if (id === highlight.successor) {
       return {
-        fill: "#a855f7",   // Purple (inorder successor)
-        stroke: "#e9d5ff",
+        fill: "var(--color-pivot)",   // Purple (inorder successor)
+        stroke: "var(--color-pivot)",
         strokeWidth: "3",
-        text: "#ffffff",
+        text: "var(--color-brand-ink)",
       };
     }
     if (id === highlight.current) {
       return {
-        fill: "#f59e0b",   // Amber (active comparison)
-        stroke: "#fef3c7",
+        fill: "var(--color-compare)",   // Amber (active comparison)
+        stroke: "var(--color-compare)",
         strokeWidth: "3",
-        text: "#ffffff",
+        text: "var(--color-brand-ink)",
       };
     }
     if (visitedSet.has(id)) {
       return {
-        fill: "#10b981",   // Emerald (visited / found / replacement target)
-        stroke: "#059669",
+        fill: "var(--color-good)",   // Emerald (visited / found / replacement target)
+        stroke: "var(--color-good)",
         strokeWidth: "2.5",
-        text: "#ffffff",
+        text: "var(--color-brand-ink)",
       };
     }
     if (stackSet.has(id)) {
       return {
-        fill: "#1e293b",   // Slate with sky ring (on call stack)
-        stroke: "#38bdf8",
+        fill: "var(--color-surface)",   // Slate with sky ring (on call stack)
+        stroke: "var(--color-range)",
         strokeWidth: "3",
-        text: "#e0f2fe",
+        text: "var(--color-ink)",
       };
     }
     return {
-      fill: "#1e293b",
-      stroke: "#64748b",
+      fill: "var(--color-surface)",
+      stroke: "var(--color-line-strong)",
       strokeWidth: "2",
-      text: "#f8fafc",
+      text: "var(--color-ink)",
     };
   };
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-slate-700 bg-slate-900/50 p-4">
+    <div className="stage w-full overflow-x-auto p-4">
       <svg
         viewBox={`0 0 ${Math.max(maxX, 300)} ${Math.max(maxY, 220)}`}
         className="mx-auto block h-auto max-h-[440px] min-w-[300px]"
@@ -89,7 +88,7 @@ export default function TreeView({
               y1={node.parentY}
               x2={node.x}
               y2={node.y}
-              stroke="#475569"
+              stroke="var(--color-line-strong)"
               strokeWidth="2"
             />
           ) : null

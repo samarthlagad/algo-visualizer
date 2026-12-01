@@ -14,6 +14,9 @@ import {
 import { usePlayer } from "../hooks/usePlayer";
 import TreeView from "../components/TreeView";
 import PlayerControls from "../components/PlayerControls";
+import PageHeader from "../components/PageHeader";
+import Narration from "../components/Narration";
+import Legend from "../components/Legend";
 import { complexity } from "../data/complexity";
 
 const EMPTY_HIGHLIGHT = {
@@ -27,6 +30,7 @@ const EMPTY_HIGHLIGHT = {
 function BSTSession({ steps, autoPlay }) {
   const player = usePlayer(steps.length);
   const { index, play } = player;
+  const { isPlaying, delay, togglePlay, next, prev, reset, seek, setDelay } = player;
 
   useEffect(() => {
     if (autoPlay && steps.length > 1) {
@@ -38,10 +42,7 @@ function BSTSession({ steps, autoPlay }) {
 
   return (
     <div className="space-y-5">
-      {/* Status Message */}
-      <div className="rounded-md border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-amber-300">
-        {activeStep.message}
-      </div>
+      <Narration message={activeStep.message} />
 
       {/* Tree SVG + Recursion Stack */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
@@ -49,19 +50,19 @@ function BSTSession({ steps, autoPlay }) {
           <TreeView root={activeStep.tree} highlight={activeStep.highlight} />
         </div>
 
-        <div className="flex flex-col rounded-lg border border-slate-700 bg-slate-900/50 p-3">
-          <div className="mb-2 flex items-center justify-between border-b border-slate-700 pb-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Call Stack
+        <div className="panel flex flex-col p-3">
+          <div className="mb-2 flex items-center justify-between border-b border-line-strong pb-1.5">
+            <span className="text-sm font-semibold text-ink">
+              Call stack
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-faint">
               Depth: {activeStep.stackValues.length}
             </span>
           </div>
 
           <div className="flex flex-1 flex-col-reverse justify-start gap-1.5 overflow-y-auto">
             {activeStep.stackValues.length === 0 ? (
-              <div className="my-auto text-center text-xs text-slate-500">
+              <div className="my-auto text-center text-xs text-faint">
                 Stack empty
               </div>
             ) : (
@@ -72,13 +73,13 @@ function BSTSession({ steps, autoPlay }) {
                     key={`${item.id}-${idx}`}
                     className={`flex items-center justify-between rounded border px-3 py-1.5 font-mono text-sm ${
                       isTop
-                        ? "border-amber-500 bg-amber-500/20 text-amber-200"
-                        : "border-sky-700/70 bg-sky-950/40 text-sky-200"
+                        ? "border-compare bg-compare/20 text-compare"
+                        : "border-range/70 bg-range/40 text-range"
                     }`}
                   >
                     <span>visit({item.value})</span>
                     {isTop && (
-                      <span className="text-[10px] uppercase text-amber-400">
+                      <span className="text-[10px] text-compare">
                         top
                       </span>
                     )}
@@ -91,23 +92,23 @@ function BSTSession({ steps, autoPlay }) {
       </div>
 
       {/* Visited Output Chips */}
-      <div className="rounded-lg border border-slate-700 bg-slate-900/50 p-3">
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Visited Output
+      <div className="panel p-3">
+        <div className="mb-2 text-sm font-semibold text-ink">
+          Visit order
         </div>
         <div className="flex min-h-[34px] flex-wrap items-center gap-1.5">
           {activeStep.visitedValues.length === 0 ? (
-            <span className="text-xs text-slate-500">
-              Run a traversal to see nodes fill in here...
+            <span className="text-xs text-faint">
+              Run a traversal and the nodes appear here in the order they are visited.
             </span>
           ) : (
             activeStep.visitedValues.map((node, idx) => (
               <React.Fragment key={node.id}>
-                <span className="rounded border border-emerald-500/50 bg-emerald-600/25 px-2.5 py-0.5 font-mono text-sm font-semibold text-emerald-300">
+                <span className="rounded border border-good/50 bg-good/25 px-2.5 py-0.5 font-mono text-sm font-semibold text-good">
                   {node.value}
                 </span>
                 {idx < activeStep.visitedValues.length - 1 && (
-                  <span className="text-slate-500">→</span>
+                  <span className="text-faint">→</span>
                 )}
               </React.Fragment>
             ))
@@ -116,7 +117,18 @@ function BSTSession({ steps, autoPlay }) {
       </div>
 
       {/* Shared Project PlayerControls */}
-      <PlayerControls {...player} totalSteps={steps.length} />
+      <PlayerControls
+        isPlaying={isPlaying}
+        index={index}
+        total={steps.length}
+        delay={delay}
+        onToggle={togglePlay}
+        onPrev={prev}
+        onNext={next}
+        onReset={reset}
+        onSeek={seek}
+        onDelayChange={setDelay}
+      />
     </div>
   );
 }
@@ -264,64 +276,37 @@ export default function BSTPage() {
       : complexity?.bst;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-4">
-      {/* Header & Policies */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-slate-100">
-            Binary Search Tree (BST)
-          </h2>
-          <p className="text-xs text-slate-400">
-            BST search mirrors binary search on a sorted array • Delete Case 3 uses{" "}
-            <span className="font-medium text-purple-400">inorder successor</span>{" "}
-            • Duplicates ignored • Max 15 nodes
-          </p>
-        </div>
-
+    <div className="space-y-5">
+      <PageHeader
+        title="Binary search tree"
+        subtitle="Smaller values go left, larger go right. Insert, search and delete, then run a traversal. Duplicates are ignored and the tree holds up to 15 nodes."
+      >
         {activeComplexity && (
-          <div className="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-300">
-            Avg:{" "}
-            <span className="font-mono text-emerald-400">
-              {activeComplexity.time.average}
-            </span>{" "}
-            | Worst:{" "}
-            <span className="font-mono text-amber-400">
-              {activeComplexity.time.worst}
-            </span>{" "}
-            | Space:{" "}
-            <span className="font-mono text-sky-400">
-              {activeComplexity.space}
-            </span>
-          </div>
+          <>
+            <span className="chip">Average <strong className="font-mono text-good">{activeComplexity.time.average}</strong></span>
+            <span className="chip">Worst <strong className="font-mono text-compare">{activeComplexity.time.worst}</strong></span>
+            <span className="chip">Space <strong className="font-mono text-range">{activeComplexity.space}</strong></span>
+          </>
         )}
-      </div>
+      </PageHeader>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Current
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Visited / Target
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-500" /> Deleting
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-purple-500" /> Inorder Successor
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-sky-400 bg-slate-800" /> On Stack
-        </span>
-      </div>
+      <Legend
+        items={[
+          { color: 'compare', label: 'Current' },
+          { color: 'good', label: 'Visited or target' },
+          { color: 'swap', label: 'Being deleted' },
+          { color: 'pivot', label: 'Inorder successor' },
+          { color: 'range', label: 'On call stack' },
+        ]}
+      />
 
       {/* Action Bar */}
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-3">
+      <div className="flex flex-wrap items-center gap-3 panel p-3">
         <form onSubmit={handleOperationSubmit} className="flex items-center gap-2">
           <select
             value={operation}
             onChange={(e) => setOperation(e.target.value)}
-            className="rounded border border-slate-600 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+            className="field"
           >
             <option value="insert">Insert</option>
             <option value="search">Search</option>
@@ -332,25 +317,25 @@ export default function BSTPage() {
             type="number"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Value..."
-            className="w-24 rounded border border-slate-600 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+            placeholder="Value"
+            className="w-24 rounded border border-line-strong bg-surface px-3 py-1.5 text-sm text-ink focus:border-brand focus:outline-none"
           />
 
           <button
             type="submit"
-            className="rounded bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-500"
+            className="btn btn-primary btn-sm"
           >
-            Go
+            Run
           </button>
         </form>
 
-        <div className="h-6 w-px bg-slate-700" />
+        <div className="h-6 w-px bg-line" />
 
         <div className="flex items-center gap-2">
           <select
             value={traversalType}
             onChange={(e) => setTraversalType(e.target.value)}
-            className="rounded border border-slate-600 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="field"
           >
             <option value="inorder">Inorder (L-N-R)</option>
             <option value="preorder">Preorder (N-L-R)</option>
@@ -359,40 +344,40 @@ export default function BSTPage() {
           <button
             type="button"
             onClick={handleRunTraversal}
-            className="rounded bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500"
+            className="btn btn-sm"
           >
             Traverse
           </button>
         </div>
 
-        <div className="h-6 w-px bg-slate-700" />
+        <div className="h-6 w-px bg-line" />
 
         <button
           type="button"
           onClick={handleRandom}
-          className="rounded border border-slate-600 bg-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-600"
+          className="btn btn-sm"
         >
-          Random (7–12)
+          Random tree
         </button>
 
         <button
           type="button"
           onClick={handleSortedChain}
-          className="rounded border border-slate-600 bg-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-600"
+          className="btn btn-sm"
         >
-          Sorted Chain (1–10)
+          Sorted chain (1 to 10)
         </button>
 
         <button
           type="button"
           onClick={handleClear}
-          className="rounded border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700"
+          className="btn btn-sm"
         >
           Clear
         </button>
 
-        <div className="ml-auto text-xs text-slate-400">
-          Nodes: {countNodes(tree)}/15 | Height: {height(tree)}
+        <div className="ml-auto text-xs text-muted">
+          Nodes {countNodes(tree)} of 15, height {height(tree)}
         </div>
       </div>
 

@@ -1,5 +1,8 @@
 // src/pages/GraphPage.jsx
-import React, { useState, useMemo } from "react";
+import Button from "../components/Button";
+import PageHeader from "../components/PageHeader";
+import Narration from "../components/Narration";
+import { useState, useMemo } from "react";
 import { buildAdjacency, SAMPLE_GRAPH } from "../algorithms/graph/graph";
 import GraphCanvas from "../components/GraphCanvas";
 
@@ -152,32 +155,22 @@ export default function GraphPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-4">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-xl font-bold text-slate-100">
-            Graph Editor (Builder)
-          </h2>
-          <p className="text-xs text-slate-400">
-            Build and edit custom graphs • IDs A–T are never reused after deletion • Traversal replay arrives in Day 24
-          </p>
-        </div>
-
-        <div className="text-xs text-slate-400">
-          Nodes: <span className="font-mono text-slate-200">{nodes.length}</span>{" "}
-          | Edges: <span className="font-mono text-slate-200">{edges.length}</span>{" "}
-          | Next ID:{" "}
-          <span className="font-mono text-amber-400">
-            {nextId < MAX_NODES ? indexToLabel(nextId) : "MAX"}
-          </span>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Graph editor"
+        subtitle="Build a graph with nodes and edges. Node letters are never reused after you delete one."
+      >
+        <span className="chip">Nodes {nodes.length}</span>
+        <span className="chip">Edges {edges.length}</span>
+        <span className="chip">
+          Next: {nextId < MAX_NODES ? indexToLabel(nextId) : "none left"}
+        </span>
+      </PageHeader>
 
       {/* Mode & Action Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/60 p-3">
-        {/* Four Explicit Modes */}
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="panel flex flex-wrap items-center gap-3 p-3">
+        {/* Four explicit modes as a segmented control */}
+        <div role="group" aria-label="Editing mode" className="flex rounded-lg bg-sunken p-1">
           {Object.entries(MODE_INFO).map(([key, info]) => {
             const isActive = mode === key;
             return (
@@ -185,12 +178,13 @@ export default function GraphPage() {
                 key={key}
                 type="button"
                 onClick={() => handleModeChange(key)}
-                className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                aria-pressed={isActive}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
                     ? key === "delete"
-                      ? "bg-red-600 text-white"
-                      : "bg-amber-600 text-white"
-                    : "border border-slate-600 bg-slate-900 text-slate-300 hover:bg-slate-700"
+                      ? "bg-swap text-brand-ink shadow-sm"
+                      : "bg-surface text-ink shadow-sm"
+                    : "text-muted hover:text-ink"
                 }`}
               >
                 {info.label}
@@ -199,44 +193,18 @@ export default function GraphPage() {
           })}
         </div>
 
-        <div className="mx-1 h-6 w-px bg-slate-700" />
-
-        {/* Directed / Undirected Toggle */}
-        <button
-          type="button"
-          onClick={handleToggleDirected}
-          className={`rounded border px-3 py-1.5 text-sm font-medium transition-colors ${
-            directed
-              ? "border-sky-500 bg-sky-600/25 text-sky-300"
-              : "border-slate-600 bg-slate-900 text-slate-300 hover:bg-slate-700"
-          }`}
-        >
-          {directed ? "Directed (→)" : "Undirected (—)"}
-        </button>
+        <Button onClick={handleToggleDirected} aria-pressed={directed}>
+          {directed ? "Directed edges (→)" : "Undirected edges (—)"}
+        </Button>
 
         {/* Presets */}
         <div className="ml-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleLoadSample}
-            className="rounded border border-slate-600 bg-slate-700 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-600"
-          >
-            Load Sample
-          </button>
-          <button
-            type="button"
-            onClick={handleClear}
-            className="rounded border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700"
-          >
-            Clear
-          </button>
+          <Button size="sm" onClick={handleLoadSample}>Load sample</Button>
+          <Button size="sm" variant="danger" onClick={handleClear}>Clear</Button>
         </div>
       </div>
 
-      {/* Status Line */}
-      <div className="rounded-md border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-amber-300">
-        {statusMessage}
-      </div>
+      <Narration message={statusMessage} />
 
       {/* Interactive SVG Canvas */}
       <GraphCanvas
@@ -257,27 +225,27 @@ export default function GraphPage() {
       />
 
       {/* Live Adjacency List Readout */}
-      <div className="rounded-lg border border-slate-700 bg-slate-900/50 p-4">
+      <div className="panel p-4">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Adjacency List ({directed ? "Directed" : "Undirected"} • Sorted Neighbors)
+          <span className="text-sm font-semibold text-ink">
+            Adjacency list ({directed ? "directed" : "undirected"}, neighbors sorted)
           </span>
-          <span className="font-mono text-xs text-slate-500">
+          <span className="font-mono text-xs text-faint">
             buildAdjacency(nodes, edges, {String(directed)})
           </span>
         </div>
 
         {nodes.length === 0 ? (
-          <p className="text-xs text-slate-500">No vertices in graph.</p>
+          <p className="text-xs text-faint">No vertices in graph.</p>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
             {Object.entries(adjacencyList).map(([vertex, neighbors]) => (
               <div
                 key={vertex}
-                className="flex items-center gap-2 rounded border border-slate-700/80 bg-slate-800/70 px-3 py-1.5 font-mono text-sm"
+                className="flex items-center gap-2 rounded-lg bg-sunken px-3 py-1.5 font-mono text-sm"
               >
-                <span className="font-bold text-amber-400">{vertex}:</span>
-                <span className="text-slate-200">
+                <span className="font-semibold text-brand">{vertex}:</span>
+                <span className="text-ink">
                   [{neighbors.length > 0 ? neighbors.join(", ") : "∅"}]
                 </span>
               </div>

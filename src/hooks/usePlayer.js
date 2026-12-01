@@ -3,55 +3,60 @@ import { useState, useEffect, useCallback } from "react";
 
 export function usePlayer(totalSteps, initialDelay = 650) {
   const [index, setIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const isPlaying = playing && index < totalSteps - 1;
   const [delay, setDelay] = useState(initialDelay);
 
   const play = useCallback(() => {
     setIndex((prev) => (prev >= totalSteps - 1 ? 0 : prev));
-    setIsPlaying(true);
+    setPlaying(true);
   }, [totalSteps]);
 
   const pause = useCallback(() => {
-    setIsPlaying(false);
+    setPlaying(false);
   }, []);
 
   const togglePlay = useCallback(() => {
-    setIsPlaying((prev) => {
-      if (!prev && index >= totalSteps - 1) {
-        setIndex(0);
-      }
-      return !prev;
-    });
-  }, [index, totalSteps]);
+    if (isPlaying) {
+      setPlaying(false);
+      return;
+    }
+    if (index >= totalSteps - 1) setIndex(0);
+    setPlaying(true);
+  }, [isPlaying, index, totalSteps]);
+
+  const seek = useCallback(
+    (target) => {
+      setPlaying(false);
+      setIndex(Math.min(Math.max(0, target), Math.max(0, totalSteps - 1)));
+    },
+    [totalSteps]
+  );
 
   const next = useCallback(() => {
-    setIsPlaying(false);
+    setPlaying(false);
     setIndex((prev) => Math.min(prev + 1, Math.max(0, totalSteps - 1)));
   }, [totalSteps]);
 
   const prev = useCallback(() => {
-    setIsPlaying(false);
+    setPlaying(false);
     setIndex((prev) => Math.max(prev - 1, 0));
   }, []);
 
   const reset = useCallback(() => {
-    setIsPlaying(false);
+    setPlaying(false);
     setIndex(0);
   }, []);
 
   useEffect(() => {
     if (!isPlaying) return;
-    if (index >= totalSteps - 1) {
-      setIsPlaying(false);
-      return;
-    }
 
     const timer = setTimeout(() => {
       setIndex((prev) => prev + 1);
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [isPlaying, index, totalSteps, delay]);
+  }, [isPlaying, index, delay]);
 
   return {
     index,
@@ -63,6 +68,7 @@ export function usePlayer(totalSteps, initialDelay = 650) {
     prev,
     reset,
     togglePlay,
+    seek,
     setDelay,
   };
 }

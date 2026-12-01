@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import PageHeader from '../components/PageHeader';
+import Narration from '../components/Narration';
 import { createInitialStack, push, pop, peek } from "../dataStructures/stack";
 import { createInitialQueue, enqueue, dequeue, front } from "../dataStructures/queue";
 import { complexity } from '../data/complexity';
@@ -77,28 +79,29 @@ export default function DataStructuresPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header & Structure Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-100">{info.name}</h1>
-          <p
-            className={`text-sm font-medium ${
-              currentState.error ? 'text-rose-400' : 'text-slate-300'
-            }`}
-          >
-            {currentState.message}
-          </p>
-        </div>
-
+      <PageHeader
+        title={info.name}
+        subtitle={
+          mode === 'stack'
+            ? 'Last in, first out. Items enter and leave at the top.'
+            : 'First in, first out. Items enter at the rear and leave from the front.'
+        }
+      >
         <select
+          aria-label="Structure"
           value={mode}
           onChange={(e) => setMode(e.target.value)}
-          className="rounded bg-slate-900 px-3 py-1.5 text-sm text-slate-200 ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500"
+          className="field"
         >
           <option value="stack">Stack (LIFO)</option>
           <option value="queue">Queue (FIFO)</option>
         </select>
-      </div>
+      </PageHeader>
+
+      <Narration
+        message={currentState.message}
+        tone={currentState.error ? 'error' : 'info'}
+      />
 
       {/* Structure Visualization */}
       {mode === 'stack' ? (
@@ -110,7 +113,7 @@ export default function DataStructuresPage() {
       {/* Interactive Operations Bar */}
       <form
         onSubmit={handleAdd}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-900 p-4"
+        className="panel flex flex-wrap items-center justify-between gap-3 p-4"
       >
         <div className="flex flex-wrap items-center gap-2.5">
           <input
@@ -118,7 +121,7 @@ export default function DataStructuresPage() {
             value={valueInput}
             placeholder="Value"
             onChange={(e) => setValueInput(e.target.value)}
-            className="w-24 rounded bg-slate-950 px-3 py-1.5 font-mono text-sm text-white ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500"
+            className="field font-mono w-24"
           />
 
           <Button type="submit" variant="primary">
@@ -138,15 +141,15 @@ export default function DataStructuresPage() {
       </form>
 
       {/* Operation Log (Last 10 messages) */}
-      <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Operation Log (Last 10)
+      <section className="panel p-4">
+        <h3 className="mb-2 text-sm font-semibold text-ink">
+          Recent operations
         </h3>
-        <ul className="space-y-1 font-mono text-xs text-slate-300">
+        <ul className="space-y-1 font-mono text-xs text-muted">
           {logs[mode].map((entry, idx) => (
             <li
               key={`${idx}-${entry}`}
-              className={idx === 0 ? 'text-emerald-300' : 'text-slate-400'}
+              className={idx === 0 ? 'text-good' : 'text-muted'}
             >
               {idx === 0 ? '› ' : '  '}
               {entry}

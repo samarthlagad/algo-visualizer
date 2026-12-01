@@ -1,5 +1,5 @@
 // src/components/GraphCanvas.jsx
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 const VIEW_WIDTH = 800;
 const VIEW_HEIGHT = 500;
@@ -135,7 +135,7 @@ export default function GraphCanvas({
       : "cursor-default";
 
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-slate-700 bg-slate-900/60">
+    <div className="panel w-full overflow-hidden">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
@@ -151,7 +151,7 @@ export default function GraphCanvas({
             refY="4"
             orient="auto"
           >
-            <polygon points="0 0, 10 4, 0 8" fill="#94a3b8" />
+            <polygon points="0 0, 10 4, 0 8" fill="var(--color-idle)" />
           </marker>
           <marker
             id="arrowhead-delete"
@@ -161,7 +161,7 @@ export default function GraphCanvas({
             refY="4"
             orient="auto"
           >
-            <polygon points="0 0, 10 4, 0 8" fill="#ef4444" />
+            <polygon points="0 0, 10 4, 0 8" fill="var(--color-swap)" />
           </marker>
         </defs>
 
@@ -175,7 +175,7 @@ export default function GraphCanvas({
           <path
             d="M 40 0 L 0 0 0 40"
             fill="none"
-            stroke="#1e293b"
+            stroke="var(--color-line)"
             strokeWidth="1"
           />
         </pattern>
@@ -214,12 +214,12 @@ export default function GraphCanvas({
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke="#64748b"
+                stroke="var(--color-line-strong)"
                 strokeWidth="2.5"
                 markerEnd={directed ? "url(#arrowhead)" : undefined}
                 className={
                   mode === "delete"
-                    ? "transition-colors group-hover:stroke-red-500"
+                    ? "transition-colors group-hover:stroke-swap"
                     : ""
                 }
               />
@@ -241,14 +241,14 @@ export default function GraphCanvas({
           const isSelected = selected === node.id;
           const isDragging = draggingId === node.id;
 
-          let fill = "#1e293b";
-          let stroke = "#64748b";
+          let fill = "var(--color-surface)";
+          let stroke = "var(--color-line-strong)";
           if (isSelected) {
-            fill = "#f59e0b"; // Amber when selected as edge start
-            stroke = "#fef3c7";
+            fill = "var(--color-compare)"; // Amber when selected as edge start
+            stroke = "var(--color-ink)";
           } else if (isDragging) {
-            fill = "#0284c7"; // Sky blue while dragging
-            stroke = "#bae6fd";
+            fill = "var(--color-range)"; // Sky blue while dragging
+            stroke = "var(--color-ink)";
           }
 
           return (
@@ -275,7 +275,7 @@ export default function GraphCanvas({
                 strokeWidth={isSelected || isDragging ? "3" : "2.5"}
                 className={
                   mode === "delete"
-                    ? "transition-colors group-hover:fill-red-600 group-hover:stroke-red-300"
+                    ? "transition-colors group-hover:fill-swap group-hover:stroke-swap"
                     : "transition-colors duration-150"
                 }
               />
@@ -284,7 +284,7 @@ export default function GraphCanvas({
                 y={node.y}
                 dy="0.35em"
                 textAnchor="middle"
-                fill="#f8fafc"
+                fill="var(--color-ink)"
                 fontSize="14"
                 fontWeight="700"
                 className="pointer-events-none"
@@ -301,7 +301,7 @@ export default function GraphCanvas({
             x={VIEW_WIDTH / 2}
             y={VIEW_HEIGHT / 2}
             textAnchor="middle"
-            fill="#64748b"
+            fill="var(--color-muted)"
             fontSize="15"
           >
             Click anywhere on the canvas in &quot;Add Node&quot; mode, or click &quot;Load Sample&quot;.

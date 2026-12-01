@@ -2,19 +2,25 @@ export default function Button({
   children,
   onClick,
   disabled = false,
-  variant = 'secondary',
+  variant = 'secondary', // 'primary' | 'secondary' | 'danger'
+  size = 'md', // 'md' | 'sm'
+  type = 'button',
   className = '',
+  ...rest
 }) {
   const variants = {
-    primary: 'bg-emerald-600 text-white hover:bg-emerald-500',
-    secondary: 'bg-slate-800 text-slate-200 hover:bg-slate-700',
+    primary: 'btn-primary',
+    secondary: '',
+    danger: 'btn-danger',
   };
 
   return (
     <button
+      type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-md px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`btn ${variants[variant] ?? ''} ${size === 'sm' ? 'btn-sm' : ''} ${className}`}
+      {...rest}
     >
       {children}
     </button>

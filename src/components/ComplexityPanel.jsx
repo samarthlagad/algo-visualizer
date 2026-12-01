@@ -17,40 +17,33 @@ export default function ComplexityPanel({ info }) {
       ].filter((m) => m.value !== undefined);
 
   return (
-    <section className="rounded-lg border border-slate-800 bg-slate-900 p-4 text-slate-200">
+    <section className="panel p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-white">Complexity</h2>
+        <h2 className="text-base font-semibold text-ink">How it scales</h2>
 
         {typeof info.stable === 'boolean' && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-              info.stable
-                ? 'bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30'
-                : 'bg-rose-500/15 text-rose-400 ring-1 ring-rose-500/30'
+            className={`chip ${
+              info.stable ? 'border-good/40 text-good' : 'border-swap/40 text-swap'
             }`}
           >
-            Stable: {info.stable ? 'Yes' : 'No'}
+            {info.stable ? 'Stable' : 'Not stable'}
           </span>
         )}
       </div>
 
-      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <dl className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {metrics.map(({ label, value }) => (
-          <div
-            key={label}
-            className="rounded-md bg-slate-950/70 px-3 py-2 text-center"
-          >
-            <div className="text-xs uppercase tracking-wide text-slate-400">
-              {label}
-            </div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-sky-300">
+          <div key={label} className="rounded-lg bg-sunken px-3 py-2">
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="mt-0.5 font-mono text-sm font-semibold text-brand">
               {value}
-            </div>
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
 
-      <p className="text-sm leading-relaxed text-slate-300">
+      <p className="max-w-prose text-sm leading-relaxed text-muted">
         {info.description}
       </p>
     </section>

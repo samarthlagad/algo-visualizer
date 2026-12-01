@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import PageHeader from '../components/PageHeader';
+import Narration from '../components/Narration';
 import { ALGORITHMS } from "../algorithms/sorting";
 import { complexity } from '../data/complexity';
 import { generateArray } from '../utils/array';
@@ -17,7 +19,7 @@ function getStepLabel(step) {
     step.comparing?.length === 0 &&
     step.swapped?.length === 0;
 
-  if (isAllSorted) return 'Array sorted!';
+  if (isAllSorted) return 'Array sorted.';
 
   if (step.swapped?.length === 2) {
     const [a, b] = step.swapped;
@@ -72,52 +74,35 @@ function SortingVisualizer({
 
   return (
     <div className="space-y-5">
-      {/* Header, Algorithm Selector & Step Counter */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-100">{info.name}</h1>
-          <p className="text-sm text-slate-400">{getStepLabel(step)}</p>
-        </div>
+      <PageHeader
+        title={info.name}
+        subtitle="Same array, different strategy. Pick an algorithm, then watch every comparison and swap."
+      >
+        <select
+          aria-label="Algorithm"
+          value={algo}
+          disabled={isPlaying}
+          onChange={(e) => onAlgoChange(e.target.value)}
+          className="field"
+        >
+          {Object.keys(ALGORITHMS).map((key) => (
+            <option key={key} value={key}>
+              {complexity[key].name}
+            </option>
+          ))}
+        </select>
+      </PageHeader>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={algo}
-            disabled={isPlaying}
-            onChange={(e) => onAlgoChange(e.target.value)}
-            className="rounded bg-slate-900 px-3 py-1.5 text-sm text-slate-200 ring-1 ring-slate-700 focus:outline-none focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {Object.keys(ALGORITHMS).map((key) => (
-              <option key={key} value={key}>
-                {complexity[key].name}
-              </option>
-            ))}
-          </select>
-
-          <span className="rounded bg-slate-900 px-3 py-1 font-mono text-sm text-slate-300">
-            Step {index + 1} / {steps.length}
-          </span>
-        </div>
-      </div>
+      <Narration message={getStepLabel(step)} />
 
       {/* Bars */}
       <Bars step={step} algo={algo} />
 
-      {/* Live Stats Line */}
-      <div className="flex flex-wrap items-center justify-center gap-6 rounded-lg bg-slate-900/60 px-4 py-2 text-xs text-slate-400 sm:text-sm">
-        <span>
-          Steps:{' '}
-          <strong className="font-mono text-slate-200">{stats.total}</strong>
-        </span>
-        <span>
-          Comparisons:{' '}
-          <strong className="font-mono text-yellow-400">
-            {stats.comparisons}
-          </strong>
-        </span>
-        <span>
-          Swaps / Writes:{' '}
-          <strong className="font-mono text-red-400">{stats.swaps}</strong>
-        </span>
+      {/* Live stats */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="chip">Steps <strong className="font-mono text-ink">{stats.total}</strong></span>
+        <span className="chip">Comparisons <strong className="font-mono text-compare">{stats.comparisons}</strong></span>
+        <span className="chip">Swaps or writes <strong className="font-mono text-swap">{stats.swaps}</strong></span>
       </div>
 
       {/* Shared Player Controls + Array Controls */}
@@ -133,10 +118,10 @@ function SortingVisualizer({
         onDelayChange={setDelay}
       >
         <Button onClick={onGenerate} disabled={isPlaying}>
-          New Array
+          New array
         </Button>
 
-        <label className="ml-2 flex items-center gap-2 text-sm text-slate-300">
+        <label className="ml-2 flex items-center gap-2 text-sm text-muted">
           <span>Size: {size}</span>
           <input
             type="range"
@@ -145,7 +130,7 @@ function SortingVisualizer({
             value={size}
             disabled={isPlaying}
             onChange={(e) => onSizeChange(Number(e.target.value))}
-            className="accent-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="accent-brand disabled:cursor-not-allowed disabled:opacity-50"
           />
         </label>
       </PlayerControls>
