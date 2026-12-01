@@ -4,6 +4,7 @@ import SearchPage from './pages/SearchPage';
 import DataStructuresPage from './pages/DataStructuresPage';
 import LinkedListPage from './pages/LinkedListPage';
 import BSTPage from "./pages/BSTPage";
+import GraphPage from "./pages/GraphPage";
 
 export default function App() {
   const [tab, setTab] = useState('sorting');
@@ -14,6 +15,7 @@ export default function App() {
     { id: 'structures', label: 'Stack & Queue' },
     { id: 'linkedList', label: 'Linked List' },
     { id: 'bst', label: 'Binary Search Tree' },
+    { id: 'graph', label: 'Graph' },
   ];
 
   return (
@@ -41,6 +43,7 @@ export default function App() {
         {tab === 'structures' && <DataStructuresPage />}
         {tab === 'linkedList' && <LinkedListPage />}
         {tab === 'bst' && <BSTPage />}
+        {tab === 'graph' && <GraphPage />}
       </div>
     </div>
   );
