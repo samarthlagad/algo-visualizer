@@ -101,4 +101,29 @@ export const complexity = {
     description:
       'Nodes store a value and a next reference instead of contiguous memory. Prepending at HEAD is O(1), while inserting at tail (without a tail pointer), searching, traversing, or deleting requires O(n) pointer traversal.',
   },
+  bst: 
+  {
+    name: "Binary Search Tree",
+    time: {
+      best: "O(log n)",
+      average: "O(log n)",
+      worst: "O(n)",
+    },
+    space: "O(n)",
+    note: "Duplicate values are ignored. Unbalanced insertion order degrades the tree into a linked list.",
+  },
+  bstSearch: 
+  {
+    name: "BST Search",
+    time: { best: "O(1)", average: "O(log n)", worst: "O(n)" },
+    space: "O(h)",
+    note: "O(n) worst case occurs on a degenerate (skewed/sorted) tree where height h = n.",
+  },
+  bstDelete: 
+  {
+    name: "BST Delete",
+    time: { best: "O(log n)", average: "O(log n)", worst: "O(n)" },
+    space: "O(h)",
+    note: "O(n) worst case occurs on a degenerate tree; Case 3 locates and removes the inorder successor.",
+  },
 };

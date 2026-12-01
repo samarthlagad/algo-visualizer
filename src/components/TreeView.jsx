@@ -23,10 +23,28 @@ export default function TreeView({
   const maxX = Math.max(...nodes.map((n) => n.x)) + padding;
   const maxY = Math.max(...nodes.map((n) => n.y)) + padding;
 
+  // Inside src/components/TreeView.jsx -> update getNodeStyle(id):
+
   const getNodeStyle = (id) => {
+    if (id === highlight.deleting) {
+      return {
+        fill: "#ef4444",   // Red (node being deleted)
+        stroke: "#fca5a5",
+        strokeWidth: "3",
+        text: "#ffffff",
+      };
+    }
+    if (id === highlight.successor) {
+      return {
+        fill: "#a855f7",   // Purple (inorder successor)
+        stroke: "#e9d5ff",
+        strokeWidth: "3",
+        text: "#ffffff",
+      };
+    }
     if (id === highlight.current) {
       return {
-        fill: "#f59e0b",   // Amber (active node)
+        fill: "#f59e0b",   // Amber (active comparison)
         stroke: "#fef3c7",
         strokeWidth: "3",
         text: "#ffffff",
@@ -34,7 +52,7 @@ export default function TreeView({
     }
     if (visitedSet.has(id)) {
       return {
-        fill: "#10b981",   // Emerald (visited / target)
+        fill: "#10b981",   // Emerald (visited / found / replacement target)
         stroke: "#059669",
         strokeWidth: "2.5",
         text: "#ffffff",
@@ -42,14 +60,14 @@ export default function TreeView({
     }
     if (stackSet.has(id)) {
       return {
-        fill: "#1e293b",   // Slate fill with bright sky outline (on call stack)
+        fill: "#1e293b",   // Slate with sky ring (on call stack)
         stroke: "#38bdf8",
         strokeWidth: "3",
         text: "#e0f2fe",
       };
     }
     return {
-      fill: "#1e293b",     // Default slate
+      fill: "#1e293b",
       stroke: "#64748b",
       strokeWidth: "2",
       text: "#f8fafc",

@@ -3,6 +3,8 @@ import React, { useState, useEffect } from "react";
 import {
   fromArray,
   getInsertSteps,
+  getSearchSteps,
+  getDeleteSteps,
   countNodes,
   height,
 } from "../algorithms/tree/bst";
@@ -15,20 +17,30 @@ import TreeView from "../components/TreeView";
 import PlayerControls from "../components/PlayerControls";
 import { complexity } from "../data/complexity";
 
+const EMPTY_HIGHLIGHT = {
+  current: null,
+  visited: [],
+  onStack: [],
+  deleting: null,
+  successor: null,
+};
+
 export default function BSTPage() {
   const [tree, setTree] = useState(() =>
     fromArray([50, 30, 70, 20, 40, 60, 80])
   );
+  const [operation, setOperation] = useState("insert"); // "insert" | "search" | "delete"
   const [inputValue, setInputValue] = useState("");
   const [traversalType, setTraversalType] = useState("inorder");
 
   const [steps, setSteps] = useState(() => [
     {
       tree: fromArray([50, 30, 70, 20, 40, 60, 80]),
-      highlight: { current: null, visited: [], onStack: [] },
+      highlight: EMPTY_HIGHLIGHT,
       visitedValues: [],
       stackValues: [],
-      message: "Loaded sample BST (50, 30, 70, 20, 40, 60, 80). Insert a value or run a traversal.",
+      message:
+        "Loaded sample BST (50, 30, 70, 20, 40, 60, 80). Choose Insert, Search, or Delete.",
     },
   ]);
   const [stepIndex, setStepIndex] = useState(0);
@@ -36,7 +48,7 @@ export default function BSTPage() {
 
   const activeStep = steps[stepIndex] || {
     tree,
-    highlight: { current: null, visited: [], onStack: [] },
+    highlight: EMPTY_HIGHLIGHT,
     visitedValues: [],
     stackValues: [],
     message: "Ready.",
@@ -50,19 +62,27 @@ export default function BSTPage() {
     }
     const timer = setTimeout(() => {
       setStepIndex((prev) => prev + 1);
-    }, 650);
+    }, 700);
     return () => clearTimeout(timer);
   }, [isPlaying, stepIndex, steps.length]);
 
-  const handleInsert = (e) => {
+  const handleOperationSubmit = (e) => {
     e.preventDefault();
     const num = Number(inputValue);
     if (inputValue.trim() === "" || Number.isNaN(num)) return;
 
-    const rawSteps = getInsertSteps(tree, num);
+    let rawSteps = [];
+    if (operation === "insert") {
+      rawSteps = getInsertSteps(tree, num);
+    } else if (operation === "search") {
+      rawSteps = getSearchSteps(tree, num);
+    } else if (operation === "delete") {
+      rawSteps = getDeleteSteps(tree, num);
+    }
+
     const mappedSteps = rawSteps.map((s) => ({
       tree: s.tree,
-      highlight: s.highlight,
+      highlight: { ...EMPTY_HIGHLIGHT, ...s.highlight },
       visitedValues: [],
       stackValues: [],
       message: s.message,
@@ -70,6 +90,7 @@ export default function BSTPage() {
 
     setSteps(mappedSteps);
     setStepIndex(0);
+    // Session pattern: final step's tree becomes the new current tree
     setTree(mappedSteps[mappedSteps.length - 1].tree);
     setInputValue("");
     setIsPlaying(mappedSteps.length > 1);
@@ -86,6 +107,7 @@ export default function BSTPage() {
     const mappedSteps = rawSteps.map((s) => ({
       tree: s.root,
       highlight: {
+        ...EMPTY_HIGHLIGHT,
         current: s.current,
         visited: s.visited.map((n) => n.id),
         onStack: s.stack.map((n) => n.id),
@@ -112,10 +134,27 @@ export default function BSTPage() {
     setSteps([
       {
         tree: newTree,
-        highlight: { current: null, visited: [], onStack: [] },
+        highlight: EMPTY_HIGHLIGHT,
         visitedValues: [],
         stackValues: [],
         message: `Generated random BST with ${count} nodes.`,
+      },
+    ]);
+    setStepIndex(0);
+  };
+
+  const handleSortedChain = () => {
+    const newTree = fromArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    setIsPlaying(false);
+    setTree(newTree);
+    setSteps([
+      {
+        tree: newTree,
+        highlight: EMPTY_HIGHLIGHT,
+        visitedValues: [],
+        stackValues: [],
+        message:
+          "Inserted 1..10 in sorted order (degenerate O(n) chain). Try searching for 10!",
       },
     ]);
     setStepIndex(0);
@@ -127,7 +166,7 @@ export default function BSTPage() {
     setSteps([
       {
         tree: null,
-        highlight: { current: null, visited: [], onStack: [] },
+        highlight: EMPTY_HIGHLIGHT,
         visitedValues: [],
         stackValues: [],
         message: "Tree cleared.",
@@ -136,49 +175,98 @@ export default function BSTPage() {
     setStepIndex(0);
   };
 
-  const info = complexity?.bst;
+  const activeComplexity =
+    operation === "search"
+      ? complexity?.bstSearch
+      : operation === "delete"
+      ? complexity?.bstDelete
+      : complexity?.bst;
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Header & Policies */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-slate-100">
             Binary Search Tree (BST)
           </h2>
-          <p className="text-sm text-slate-400">
-            Duplicates ignored • Max 15 nodes • Amber: Current • Green: Visited • Blue ring: On stack
+          <p className="text-xs text-slate-400">
+            BST search mirrors binary search on a sorted array • Delete Case 3 uses{" "}
+            <span className="text-purple-400 font-medium">inorder successor</span>{" "}
+            (smallest in right subtree) • Duplicates ignored • Max 15 nodes
           </p>
         </div>
-        {info && (
+
+        {activeComplexity && (
           <div className="rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-300">
-            Search/Insert: <span className="font-mono text-emerald-400">{info.time.average}</span>{" "}
-            | Traversal: <span className="font-mono text-sky-400">O(n)</span>
+            Avg:{" "}
+            <span className="font-mono text-emerald-400">
+              {activeComplexity.time.average}
+            </span>{" "}
+            | Worst:{" "}
+            <span className="font-mono text-amber-400">
+              {activeComplexity.time.worst}
+            </span>{" "}
+            | Space:{" "}
+            <span className="font-mono text-sky-400">
+              {activeComplexity.space}
+            </span>
           </div>
         )}
       </div>
 
+      {/* Legend */}
+      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Current
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Visited / Target
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-500" /> Deleting
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-purple-500" /> Inorder Successor
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-sky-400 bg-slate-800" /> On Stack
+        </span>
+      </div>
+
       {/* Action Bar */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-3">
-        <form onSubmit={handleInsert} className="flex items-center gap-2">
+        {/* Insert / Search / Delete */}
+        <form onSubmit={handleOperationSubmit} className="flex items-center gap-2">
+          <select
+            value={operation}
+            onChange={(e) => setOperation(e.target.value)}
+            className="rounded border border-slate-600 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+          >
+            <option value="insert">Insert</option>
+            <option value="search">Search</option>
+            <option value="delete">Delete</option>
+          </select>
+
           <input
             type="number"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="Value..."
-            className="w-28 rounded border border-slate-600 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+            className="w-24 rounded border border-slate-600 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
           />
+
           <button
             type="submit"
             className="rounded bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-500"
           >
-            Insert
+            Go
           </button>
         </form>
 
         <div className="h-6 w-px bg-slate-700" />
 
-        {/* Traversal Controls */}
+        {/* Traversals */}
         <div className="flex items-center gap-2">
           <select
             value={traversalType}
@@ -194,24 +282,33 @@ export default function BSTPage() {
             onClick={handleRunTraversal}
             className="rounded bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500"
           >
-            Run
+            Traverse
           </button>
         </div>
 
         <div className="h-6 w-px bg-slate-700" />
 
+        {/* Presets */}
         <button
           type="button"
           onClick={handleRandom}
-          className="rounded border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-slate-600"
+          className="rounded border border-slate-600 bg-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-600"
         >
           Random (7–12)
         </button>
 
         <button
           type="button"
+          onClick={handleSortedChain}
+          className="rounded border border-slate-600 bg-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-600"
+        >
+          Sorted Chain (1–10)
+        </button>
+
+        <button
+          type="button"
           onClick={handleClear}
-          className="rounded border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-300 hover:bg-slate-700"
+          className="rounded border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700"
         >
           Clear
         </button>
@@ -226,13 +323,12 @@ export default function BSTPage() {
         {activeStep.message}
       </div>
 
-      {/* Main Split: Tree SVG + Recursion Stack */}
+      {/* Tree SVG + Recursion Stack */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <div className="md:col-span-3">
           <TreeView root={activeStep.tree} highlight={activeStep.highlight} />
         </div>
 
-        {/* Recursion Call Stack Sidebar */}
         <div className="flex flex-col rounded-lg border border-slate-700 bg-slate-900/50 p-3">
           <div className="mb-2 flex items-center justify-between border-b border-slate-700 pb-1.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -287,7 +383,7 @@ export default function BSTPage() {
           ) : (
             activeStep.visitedValues.map((node, idx) => (
               <React.Fragment key={node.id}>
-                <span className="rounded bg-emerald-600/25 border border-emerald-500/50 px-2.5 py-0.5 font-mono text-sm font-semibold text-emerald-300">
+                <span className="rounded border border-emerald-500/50 bg-emerald-600/25 px-2.5 py-0.5 font-mono text-sm font-semibold text-emerald-300">
                   {node.value}
                 </span>
                 {idx < activeStep.visitedValues.length - 1 && (
