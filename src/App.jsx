@@ -3,6 +3,7 @@ import SortingPage from './pages/SortingPage';
 import SearchPage from './pages/SearchPage';
 import DataStructuresPage from './pages/DataStructuresPage';
 import LinkedListPage from './pages/LinkedListPage';
+import BSTPage from "./pages/BSTPage";
 
 export default function App() {
   const [tab, setTab] = useState('sorting');
@@ -12,6 +13,7 @@ export default function App() {
     { id: 'searching', label: 'Searching' },
     { id: 'structures', label: 'Stack & Queue' },
     { id: 'linkedList', label: 'Linked List' },
+    { id: 'bst', label: 'Binary Search Tree' },
   ];
 
   return (
@@ -38,6 +40,7 @@ export default function App() {
         {tab === 'searching' && <SearchPage />}
         {tab === 'structures' && <DataStructuresPage />}
         {tab === 'linkedList' && <LinkedListPage />}
+        {tab === 'bst' && <BSTPage />}
       </div>
     </div>
   );
