@@ -1,14 +1,20 @@
 import { useState, useMemo } from 'react';
 import PageHeader from '../components/PageHeader';
 import Narration from '../components/Narration';
-import { ALGORITHMS } from "../algorithms/sorting";
+import ArrayInput from '../components/ArrayInput';
+import { ALGORITHMS } from '../algorithms/sorting';
 import { complexity } from '../data/complexity';
-import { generateArray } from '../utils/array';
 import { usePlayer } from '../hooks/usePlayer';
 import Bars from '../components/Bars';
 import Button from '../components/Button';
 import PlayerControls from '../components/PlayerControls';
 import ComplexityPanel from '../components/ComplexityPanel';
+import { countsFromSteps } from '../engine/benchmarking/stepCounts';
+import { DEFAULT_ARRAY, PRESETS, generatePreset } from '../engine/input/presets';
+import { SORTING_MAX_LENGTH } from '../engine/input/parseArrayInput';
+
+const MIN_SIZE = 5;
+const clampSize = (n) => Math.min(SORTING_MAX_LENGTH, Math.max(MIN_SIZE, n));
 
 function getStepLabel(step) {
   if (!step) return '';
@@ -43,46 +49,54 @@ function getStepLabel(step) {
   return 'Ready';
 }
 
-function SortingVisualizer({
-  algo,
-  arr,
-  size,
-  onAlgoChange,
-  onGenerate,
-  onSizeChange,
-}) {
+export default function SortingPage() {
+  const [algo, setAlgo] = useState('bubble');
+  const [arr, setArr] = useState([...DEFAULT_ARRAY]);
+  const [source, setSource] = useState('default'); // 'default' | 'custom' | preset key
+  const [inputText, setInputText] = useState(DEFAULT_ARRAY.join(', '));
+
   const info = complexity[algo];
 
-  const steps = useMemo(() => {
-    const sortFn = ALGORITHMS[algo] || ALGORITHMS.bubble;
-    return sortFn(arr);
-  }, [algo, arr]);
+  const steps = useMemo(() => ALGORITHMS[algo](arr), [algo, arr]);
+  const stats = useMemo(() => ({ total: steps.length, ...countsFromSteps(steps) }), [steps]);
 
-  const stats = useMemo(
-    () => ({
-      total: steps.length,
-      comparisons: steps.filter((s) => s.comparing.length > 0).length,
-      swaps: steps.filter((s) => s.swapped.length > 0).length,
-    }),
-    [steps]
+  const { index, isPlaying, delay, next, prev, reset, togglePlay, seek, setDelay } = usePlayer(
+    steps.length
   );
+  const step = steps[Math.min(index, steps.length - 1)];
 
-  const { index, isPlaying, delay, next, prev, reset, togglePlay, setDelay } =
-    usePlayer(steps.length);
+  // Every change of input goes through here, so playback always restarts from step 0.
+  const commit = (values, nextSource) => {
+    setArr(values);
+    setSource(nextSource);
+    setInputText(values.join(', '));
+    reset();
+  };
 
-  const step = steps[index];
+  const regenerationPattern = source in PRESETS ? source : 'random';
+
+  const handleAlgoChange = (key) => {
+    setAlgo(key);
+    reset();
+  };
+  const handleApply = (values) => commit(values, 'custom');
+  const handlePreset = (pattern) => commit(generatePreset(pattern, clampSize(arr.length)), pattern);
+  const handleReset = () => commit([...DEFAULT_ARRAY], 'default');
+  const handleNewArray = () =>
+    commit(generatePreset(regenerationPattern, clampSize(arr.length)), regenerationPattern);
+  const handleSizeChange = (n) => commit(generatePreset(regenerationPattern, n), regenerationPattern);
 
   return (
     <div className="space-y-5">
       <PageHeader
         title={info.name}
-        subtitle="Same array, different strategy. Pick an algorithm, then watch every comparison and swap."
+        subtitle="Same array, different strategy. Type your own numbers or pick a preset, then watch every comparison and swap."
       >
         <select
           aria-label="Algorithm"
           value={algo}
           disabled={isPlaying}
-          onChange={(e) => onAlgoChange(e.target.value)}
+          onChange={(e) => handleAlgoChange(e.target.value)}
           className="field"
         >
           {Object.keys(ALGORITHMS).map((key) => (
@@ -93,19 +107,36 @@ function SortingVisualizer({
         </select>
       </PageHeader>
 
+      <ArrayInput
+        text={inputText}
+        onTextChange={setInputText}
+        onApply={handleApply}
+        onPreset={handlePreset}
+        onReset={handleReset}
+        activeSource={source}
+        maxLength={SORTING_MAX_LENGTH}
+        disabled={isPlaying}
+      />
+
       <Narration message={getStepLabel(step)} />
 
-      {/* Bars */}
       <Bars step={step} algo={algo} />
 
-      {/* Live stats */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip">Steps <strong className="font-mono text-ink">{stats.total}</strong></span>
-        <span className="chip">Comparisons <strong className="font-mono text-compare">{stats.comparisons}</strong></span>
-        <span className="chip">Swaps or writes <strong className="font-mono text-swap">{stats.swaps}</strong></span>
+        <span className="chip">
+          Steps <strong className="font-mono text-ink">{stats.total}</strong>
+        </span>
+        <span className="chip">
+          Comparisons <strong className="font-mono text-compare">{stats.comparisons}</strong>
+        </span>
+        <span className="chip">
+          Swaps <strong className="font-mono text-swap">{stats.swaps}</strong>
+        </span>
+        <span className="chip">
+          Writes <strong className="font-mono text-swap">{stats.writes}</strong>
+        </span>
       </div>
 
-      {/* Shared Player Controls + Array Controls */}
       <PlayerControls
         isPlaying={isPlaying}
         index={index}
@@ -115,58 +146,29 @@ function SortingVisualizer({
         onPrev={prev}
         onNext={next}
         onReset={reset}
+        onSeek={seek}
         onDelayChange={setDelay}
       >
-        <Button onClick={onGenerate} disabled={isPlaying}>
+        <Button onClick={handleNewArray} disabled={isPlaying}>
           New array
         </Button>
 
         <label className="ml-2 flex items-center gap-2 text-sm text-muted">
-          <span>Size: {size}</span>
+          <span>Size: {arr.length}</span>
           <input
             type="range"
-            min="5"
-            max="50"
-            value={size}
+            min={MIN_SIZE}
+            max={SORTING_MAX_LENGTH}
+            value={clampSize(arr.length)}
             disabled={isPlaying}
-            onChange={(e) => onSizeChange(Number(e.target.value))}
+            onChange={(e) => handleSizeChange(Number(e.target.value))}
+            aria-label="Array size"
             className="accent-brand disabled:cursor-not-allowed disabled:opacity-50"
           />
         </label>
       </PlayerControls>
 
-      {/* Complexity Panel */}
       <ComplexityPanel info={info} />
     </div>
-  );
-}
-
-export default function SortingPage() {
-  const [algo, setAlgo] = useState('bubble');
-  const [size, setSize] = useState(10);
-  const [arr, setArr] = useState(() => generateArray(10));
-  const [arrayId, setArrayId] = useState(0);
-
-  const handleGenerate = () => {
-    setArr(generateArray(size));
-    setArrayId((id) => id + 1);
-  };
-
-  const handleSizeChange = (newSize) => {
-    setSize(newSize);
-    setArr(generateArray(newSize));
-    setArrayId((id) => id + 1);
-  };
-
-  return (
-    <SortingVisualizer
-      key={`${algo}-${arrayId}`}
-      algo={algo}
-      arr={arr}
-      size={size}
-      onAlgoChange={setAlgo}
-      onGenerate={handleGenerate}
-      onSizeChange={handleSizeChange}
-    />
   );
 }

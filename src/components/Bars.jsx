@@ -1,4 +1,5 @@
 import Legend from './Legend';
+import { getBarScale, barHeightPercent } from '../utils/barHeight';
 
 function getColor(i, step) {
   if (step.swapped?.includes(i)) return 'bg-swap';
@@ -32,7 +33,7 @@ function getCaption(step, algo) {
 export default function Bars({ step, algo }) {
   if (!step) return null;
 
-  const max = Math.max(...step.array, 1);
+  const scale = getBarScale(step.array);
   const n = step.array.length;
   const gapClass = n > 25 ? 'gap-px' : 'gap-1.5';
   const showValues = n <= 16;
@@ -63,7 +64,7 @@ export default function Bars({ step, algo }) {
               <span className="mb-1 font-mono text-[11px] text-muted">{value}</span>
             )}
             <div
-              style={{ height: `${(value / max) * (showValues ? 90 : 100)}%` }}
+              style={{ height: `${barHeightPercent(value, scale, showValues ? 90 : 100)}%` }}
               className={`w-full rounded-t-md transition-[height,background-color] duration-100 ${getColor(i, step)}`}
               title={`Index ${i}: ${value}`}
             />

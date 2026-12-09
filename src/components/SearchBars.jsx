@@ -1,4 +1,5 @@
 import Legend from './Legend';
+import { getBarScale, barHeightPercent } from '../utils/barHeight';
 
 function getSearchBarStyle(i, step) {
   if (step.found === i) return 'bg-good ring-2 ring-good/40';
@@ -18,7 +19,7 @@ function getSearchBarStyle(i, step) {
 export default function SearchBars({ step }) {
   if (!step) return null;
 
-  const max = Math.max(...step.array, 1);
+  const scale = getBarScale(step.array);
   const showLabels = step.array.length <= 25;
   const gapClass = step.array.length > 25 ? 'gap-px' : 'gap-1.5';
 
@@ -34,7 +35,7 @@ export default function SearchBars({ step }) {
               <span className="mb-1 font-mono text-xs text-ink">{value}</span>
             )}
             <div
-              style={{ height: `${(value / max) * 88}%` }}
+              style={{ height: `${barHeightPercent(value, scale, 88)}%` }}
               className={`w-full rounded-t-md transition-[height,background-color,opacity] duration-150 ${getSearchBarStyle(i, step)}`}
               title={`Index ${i}: ${value}`}
             />

@@ -69,24 +69,38 @@ The project is being developed incrementally, starting with fundamental algorith
   - Search
   - Traversal
 
+- [x] **Binary Search Tree**
+  - Insert, Search, and Delete (leaf, one child, two children)
+  - Inorder, Preorder, and Postorder traversals with call-stack display
+
+- [x] **Graphs**
+  - Interactive graph editor (add, connect, move, delete; directed or undirected)
+  - Adjacency list view
+  - Breadth-First Search and Depth-First Search with queue/stack display and discovery edges
+
+- [x] **Custom input**
+  - Type your own array (whole numbers from -999 to 999, comma separated) on the sorting and searching pages, with live validation
+  - Five presets (random, sorted, reversed, nearly sorted, many duplicates) built with the same generator as the Performance Lab
+  - Custom search target, with "pick a value from the array" and "pick a missing value" shortcuts
+  - Plain-language explanation of why a search succeeded or failed
+  - Binary search never reorders your input: it asks before searching a sorted copy
+
+- [x] **Learning tools**
+  - Step-by-step playback, speed control, step scrubber, keyboard shortcuts
+  - Complexity notes, light and dark themes, automated tests (Vitest) and CI
+
+### In progress
+
+- [ ] **Performance Lab** (benchmark engine, Web Worker runner, results table, CSV export)
+
 ### Planned
 
-- [ ] **Recursion & Call Stack**
-  - Factorial
-  - Fibonacci
-  - Recursive call-stack visualization
-  - Merge Sort recursion tree
-
-- [ ] **Trees**
-  - Binary Search Tree
-  - Insert, Search, and Delete
-  - Inorder, Preorder, and Postorder Traversals
-
-- [ ] **Graphs**
-  - Graph representation
-  - Adjacency List and Adjacency Matrix
-  - Breadth-First Search (BFS)
-  - Depth-First Search (DFS)
+- [ ] Pseudocode panel with the current line highlighted
+- [ ] AVL tree, heaps, doubly linked list
+- [ ] Weighted graphs: Dijkstra, Prim, Kruskal
+- [ ] Adjacency matrix view
+- [ ] Recursion and call-stack visualizations
+- [ ] Quizzes and a learning centre
 
 ---
 

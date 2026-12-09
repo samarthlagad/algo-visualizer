@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
-import SortingPage from './pages/SortingPage';
-import SearchPage from './pages/SearchPage';
-import DataStructuresPage from './pages/DataStructuresPage';
-import LinkedListPage from './pages/LinkedListPage';
-import BSTPage from './pages/BSTPage';
-import GraphPage from './pages/GraphPage';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import ErrorBoundary from './components/ErrorBoundary';
+
+const SortingPage = lazy(() => import('./pages/SortingPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const DataStructuresPage = lazy(() => import('./pages/DataStructuresPage'));
+const LinkedListPage = lazy(() => import('./pages/LinkedListPage'));
+const BSTPage = lazy(() => import('./pages/BSTPage'));
+const GraphPage = lazy(() => import('./pages/GraphPage'));
+const PerformancePage = lazy(() => import('./pages/PerformancePage'));
 
 const GROUPS = [
   {
@@ -26,6 +29,10 @@ const GROUPS = [
     title: 'Graphs',
     items: [{ id: 'graph', label: 'Graph editor', hint: 'Build your own' }],
   },
+  {
+    title: 'Experiments',
+    items: [{ id: 'performance', label: 'Performance lab', hint: 'Measure it' }],
+  },
 ];
 
 const PAGES = {
@@ -35,23 +42,38 @@ const PAGES = {
   linkedList: LinkedListPage,
   bst: BSTPage,
   graph: GraphPage,
+  performance: PerformancePage,
 };
 
 function useTheme() {
-  const [theme, setTheme] = useState(() =>
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light'
-  );
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      /* storage can be unavailable */
+    }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      /* ignore */
+    }
   }, [theme]);
   return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
 }
 
 export default function App() {
-  const [tab, setTab] = useState('sorting');
+  const [tab, setTab] = useState(() => {
+    const fromHash = window.location.hash.slice(1);
+    return fromHash in PAGES ? fromHash : 'sorting';
+  });
+  useEffect(() => {
+    window.location.hash = tab;
+  }, [tab]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const Page = PAGES[tab];
@@ -136,7 +158,11 @@ export default function App() {
 
       <main className="min-w-0 px-4 py-6 sm:px-8">
         <div className="mx-auto max-w-5xl">
-          <Page />
+          <ErrorBoundary key={tab}>
+            <Suspense fallback={<p className="text-sm text-muted">Loading...</p>}>
+              <Page />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </main>
     </div>

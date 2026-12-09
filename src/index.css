@@ -20,6 +20,7 @@
   /* brand */
   --color-brand: #3347d4;
   --color-brand-ink: #ffffff;
+  --color-on-accent: #0b1530; /* text on amber, teal, red fills */
 
   /* meaning of color is the same on every page */
   --color-compare: #e8a000; /* looking at / comparing */
@@ -41,6 +42,7 @@
   --color-faint: #6f7d9c;
   --color-brand: #8a98ff;
   --color-brand-ink: #0c1222;
+  --color-on-accent: #0c1222;
   --color-compare: #f4b73a;
   --color-swap: #ff6b7a;
   --color-good: #2fcfb8;

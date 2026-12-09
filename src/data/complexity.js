@@ -101,6 +101,24 @@ export const complexity = {
     description:
       'Nodes store a value and a next reference instead of contiguous memory. Prepending at HEAD is O(1), while inserting at tail (without a tail pointer), searching, traversing, or deleting requires O(n) pointer traversal.',
   },
+  bfs: {
+    name: 'Breadth-First Search',
+    best: 'O(V + E)',
+    average: 'O(V + E)',
+    worst: 'O(V + E)',
+    space: 'O(V)',
+    description:
+      'Visits the start node, then all of its neighbors, then their neighbors, level by level, using a queue. Every node is marked discovered when it is enqueued, so it enters the queue only once. In an unweighted graph it finds the fewest-edge path from the start to every reachable node.',
+  },
+  dfs: {
+    name: 'Depth-First Search',
+    best: 'O(V + E)',
+    average: 'O(V + E)',
+    worst: 'O(V + E)',
+    space: 'O(V)',
+    description:
+      'Follows one path as deep as it can go, then backs up and tries the next branch, using a stack. It visits every reachable node once. It is the basis for cycle detection, topological sorting and finding connected components, but it does not find shortest paths.',
+  },
   bst: 
   {
     name: "Binary Search Tree",

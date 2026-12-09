@@ -61,6 +61,7 @@ export function getBFSSteps(nodes, edges, startId, directed = false) {
           queue: [...queue],
           visited: [...visited],
           discovered: [...discovered],
+          treeEdge: [current, neighbor],
           message: `Discovered ${neighbor} from ${current} — enqueued.`,
         });
       }
@@ -111,6 +112,7 @@ export function getDFSSteps(nodes, edges, startId, directed = false) {
   }
 
   const stack = [startId];
+  const via = {}; // node -> edge that most recently pushed it
   const visitedSet = new Set();
   const visited = [];
 
@@ -144,6 +146,7 @@ export function getDFSSteps(nodes, edges, startId, directed = false) {
       stack: [...stack],
       visited: [...visited],
       discovered: [...new Set([...visited, ...stack])],
+      treeEdge: via[current] ?? null,
       message: `Popped and visiting ${current}.`,
     });
 
@@ -152,6 +155,7 @@ export function getDFSSteps(nodes, edges, startId, directed = false) {
     for (const neighbor of reversedNeighbors) {
       if (!visitedSet.has(neighbor)) {
         stack.push(neighbor);
+        via[neighbor] = [current, neighbor];
         steps.push({
           current,
           stack: [...stack],

@@ -29,6 +29,7 @@ export default function GraphCanvas({
   onDeleteNode,
   onDeleteEdge,
   onClearSelection,
+  highlight = null,
 }) {
   const svgRef = useRef(null);
   const dragStateRef = useRef({
@@ -40,6 +41,14 @@ export default function GraphCanvas({
   const [draggingId, setDraggingId] = useState(null);
 
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+
+  // Playback highlighting (read-only run view)
+  const visitedSet = new Set(highlight?.visited ?? []);
+  const discoveredSet = new Set(highlight?.discovered ?? []);
+  const isTreeEdge = (from, to) =>
+    (highlight?.treeEdges ?? []).some(
+      ([u, v]) => (u === from && v === to) || (!directed && u === to && v === from)
+    );
 
   const handleSvgClick = (e) => {
     if (!svgRef.current) return;
@@ -214,8 +223,12 @@ export default function GraphCanvas({
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke="var(--color-line-strong)"
-                strokeWidth="2.5"
+                stroke={
+                  isTreeEdge(from, to)
+                    ? "var(--color-good)"
+                    : "var(--color-line-strong)"
+                }
+                strokeWidth={isTreeEdge(from, to) ? "5" : "2.5"}
                 markerEnd={directed ? "url(#arrowhead)" : undefined}
                 className={
                   mode === "delete"
@@ -243,7 +256,23 @@ export default function GraphCanvas({
 
           let fill = "var(--color-surface)";
           let stroke = "var(--color-line-strong)";
-          if (isSelected) {
+          let strokeW = isSelected || isDragging ? "3" : "2.5";
+          let labelColor = "var(--color-ink)";
+          if (highlight) {
+            if (highlight.current === node.id) {
+              fill = "var(--color-compare)";
+              stroke = "var(--color-ink)";
+              labelColor = "var(--color-on-accent)";
+              strokeW = "3.5";
+            } else if (visitedSet.has(node.id)) {
+              fill = "var(--color-good)";
+              stroke = "var(--color-good)";
+              labelColor = "var(--color-on-accent)";
+            } else if (discoveredSet.has(node.id)) {
+              stroke = "var(--color-range)";
+              strokeW = "4";
+            }
+          } else if (isSelected) {
             fill = "var(--color-compare)"; // Amber when selected as edge start
             stroke = "var(--color-ink)";
           } else if (isDragging) {
@@ -272,7 +301,7 @@ export default function GraphCanvas({
                 r={NODE_RADIUS}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={isSelected || isDragging ? "3" : "2.5"}
+                strokeWidth={strokeW}
                 className={
                   mode === "delete"
                     ? "transition-colors group-hover:fill-swap group-hover:stroke-swap"
@@ -284,7 +313,7 @@ export default function GraphCanvas({
                 y={node.y}
                 dy="0.35em"
                 textAnchor="middle"
-                fill="var(--color-ink)"
+                fill={labelColor}
                 fontSize="14"
                 fontWeight="700"
                 className="pointer-events-none"
@@ -304,7 +333,7 @@ export default function GraphCanvas({
             fill="var(--color-muted)"
             fontSize="15"
           >
-            Click anywhere on the canvas in &quot;Add Node&quot; mode, or click &quot;Load Sample&quot;.
+            Add a node by clicking the canvas, or load the sample graph.
           </text>
         )}
       </svg>

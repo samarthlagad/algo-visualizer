@@ -5,6 +5,10 @@ import Narration from "../components/Narration";
 import { useState, useMemo } from "react";
 import { buildAdjacency, SAMPLE_GRAPH } from "../algorithms/graph/graph";
 import GraphCanvas from "../components/GraphCanvas";
+import GraphRunView from "../components/GraphRunView";
+import ComplexityPanel from "../components/ComplexityPanel";
+import { complexity } from "../data/complexity";
+import { GRAPH_ALGORITHMS } from "../algorithms/graph";
 
 const MAX_NODES = 20; // Letters A–T (never reused after deletion)
 
@@ -38,6 +42,9 @@ export default function GraphPage() {
   const [mode, setMode] = useState("node");
   const [selected, setSelected] = useState(null);
   const [nextId, setNextId] = useState(SAMPLE_GRAPH.nodes.length); // 5 -> 'F'
+  const [runAlgo, setRunAlgo] = useState("bfs");
+  const [startId, setStartId] = useState("A");
+  const [run, setRun] = useState(null); // frozen snapshot while a traversal plays
   const [statusMessage, setStatusMessage] = useState(
     "Loaded sample graph (A–E). Select a mode to edit nodes and edges."
   );
@@ -154,6 +161,40 @@ export default function GraphPage() {
     setStatusMessage("Graph cleared.");
   };
 
+  const effectiveStart = nodes.some((n) => n.id === startId)
+    ? startId
+    : nodes[0]?.id ?? "";
+
+  const handleRun = () => {
+    if (nodes.length === 0) {
+      setStatusMessage("Add at least one node before running a traversal.");
+      return;
+    }
+    const steps = GRAPH_ALGORITHMS[runAlgo](nodes, edges, effectiveStart, directed);
+    setRun({
+      id: Date.now(),
+      algo: runAlgo,
+      start: effectiveStart,
+      nodes,
+      edges,
+      directed,
+      steps,
+    });
+  };
+
+  if (run) {
+    return (
+      <div className="space-y-5">
+        <PageHeader
+          title={run.algo === "bfs" ? "Breadth-first search" : "Depth-first search"}
+          subtitle="Replaying a snapshot of your graph. Press Edit graph to change it and run again."
+        />
+        <GraphRunView key={run.id} run={run} onExit={() => setRun(null)} />
+        <ComplexityPanel info={complexity[run.algo]} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -173,7 +214,8 @@ export default function GraphPage() {
         <div role="group" aria-label="Editing mode" className="flex rounded-lg bg-sunken p-1">
           {Object.entries(MODE_INFO).map(([key, info]) => {
             const isActive = mode === key;
-            return (
+
+  return (
               <button
                 key={key}
                 type="button"
@@ -205,6 +247,39 @@ export default function GraphPage() {
       </div>
 
       <Narration message={statusMessage} />
+
+      {/* Run a traversal */}
+      <div className="panel flex flex-wrap items-center gap-3 p-3">
+        <span className="text-sm font-semibold text-ink">Run a traversal</span>
+        <select
+          aria-label="Traversal algorithm"
+          value={runAlgo}
+          onChange={(e) => setRunAlgo(e.target.value)}
+          className="field"
+        >
+          <option value="bfs">Breadth-first (BFS)</option>
+          <option value="dfs">Depth-first (DFS)</option>
+        </select>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Start at
+          <select
+            aria-label="Start node"
+            value={effectiveStart}
+            onChange={(e) => setStartId(e.target.value)}
+            disabled={nodes.length === 0}
+            className="field"
+          >
+            {nodes.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.id}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button variant="primary" onClick={handleRun} disabled={nodes.length === 0}>
+          Run
+        </Button>
+      </div>
 
       {/* Interactive SVG Canvas */}
       <GraphCanvas

@@ -30,7 +30,7 @@ export default function TreeView({
         fill: "var(--color-swap)",   // Red (node being deleted)
         stroke: "var(--color-swap)",
         strokeWidth: "3",
-        text: "var(--color-brand-ink)",
+        text: "var(--color-on-accent)",
       };
     }
     if (id === highlight.successor) {
@@ -38,7 +38,7 @@ export default function TreeView({
         fill: "var(--color-pivot)",   // Purple (inorder successor)
         stroke: "var(--color-pivot)",
         strokeWidth: "3",
-        text: "var(--color-brand-ink)",
+        text: "var(--color-on-accent)",
       };
     }
     if (id === highlight.current) {
@@ -46,7 +46,7 @@ export default function TreeView({
         fill: "var(--color-compare)",   // Amber (active comparison)
         stroke: "var(--color-compare)",
         strokeWidth: "3",
-        text: "var(--color-brand-ink)",
+        text: "var(--color-on-accent)",
       };
     }
     if (visitedSet.has(id)) {
@@ -54,7 +54,7 @@ export default function TreeView({
         fill: "var(--color-good)",   // Emerald (visited / found / replacement target)
         stroke: "var(--color-good)",
         strokeWidth: "2.5",
-        text: "var(--color-brand-ink)",
+        text: "var(--color-on-accent)",
       };
     }
     if (stackSet.has(id)) {
