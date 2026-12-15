@@ -1,10 +1,14 @@
+import { LINES } from '../../data/pseudocode.js';
+
+const L = LINES.quick;
+
 export function getQuickSortSteps(input) {
   const arr = [...input];
   const steps = [];
   const sorted = [];
   const n = arr.length;
 
-  function record(extra = {}) {
+  function record(line, extra = {}) {
     steps.push({
       array: [...arr],
       comparing: [],
@@ -12,20 +16,21 @@ export function getQuickSortSteps(input) {
       sorted: [...sorted],
       range: null,
       pivot: null,
+      line,
       ...extra,
     });
   }
 
-  record();
+  record(L.start);
 
   function partition(low, high) {
     const pivotValue = arr[high];
     let i = low - 1;
 
-    record({ range: [low, high], pivot: high });
+    record(L.pivot, { range: [low, high], pivot: high });
 
     for (let j = low; j < high; j++) {
-      record({
+      record(L.compare, {
         range: [low, high],
         pivot: high,
         comparing: [j, high],
@@ -35,7 +40,7 @@ export function getQuickSortSteps(input) {
         i++;
         if (i !== j) {
           [arr[i], arr[j]] = [arr[j], arr[i]];
-          record({
+          record(L.swap, {
             range: [low, high],
             pivot: high,
             swapped: [i, j],
@@ -51,7 +56,7 @@ export function getQuickSortSteps(input) {
 
     sorted.push(pivotFinalIndex);
 
-    record({
+    record(L.place, {
       range: [low, high],
       pivot: pivotFinalIndex,
       swapped: pivotFinalIndex !== high ? [pivotFinalIndex, high] : [],
@@ -66,9 +71,9 @@ export function getQuickSortSteps(input) {
       quickSort(low, p - 1);
       quickSort(p + 1, high);
     } else if (low === high && low >= 0 && low < n) {
-      // Single-element subarray is already in its final position
+      // A single-element range is already in its final position
       sorted.push(low);
-      record({ range: [low, high] });
+      record(L.base, { range: [low, high] });
     }
   }
 
@@ -76,7 +81,7 @@ export function getQuickSortSteps(input) {
     quickSort(0, n - 1);
   }
 
-  record({
+  record(L.done, {
     sorted: Array.from({ length: n }, (_, idx) => idx),
   });
 

@@ -27,6 +27,8 @@ function LinkedListVisualizer({ steps }) {
     setDelay,
     togglePlay,
     seek,
+    loop,
+    setLoop,
     next,
     prev,
     reset,
@@ -50,6 +52,8 @@ function LinkedListVisualizer({ steps }) {
         onNext={next}
         onReset={reset}
         onSeek={seek}
+        loop={loop}
+        onLoopChange={setLoop}
         onDelayChange={setDelay}
       />
     </div>

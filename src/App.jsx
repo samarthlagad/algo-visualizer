@@ -8,6 +8,9 @@ const LinkedListPage = lazy(() => import('./pages/LinkedListPage'));
 const BSTPage = lazy(() => import('./pages/BSTPage'));
 const GraphPage = lazy(() => import('./pages/GraphPage'));
 const PerformancePage = lazy(() => import('./pages/PerformancePage'));
+const CircularQueuePage = lazy(() => import('./pages/CircularQueuePage'));
+const DoublyLinkedListPage = lazy(() => import('./pages/DoublyLinkedListPage'));
+const ArrayOperationsPage = lazy(() => import('./pages/ArrayOperationsPage'));
 
 const GROUPS = [
   {
@@ -20,8 +23,11 @@ const GROUPS = [
   {
     title: 'Data structures',
     items: [
+      { id: 'arrays', label: 'Array operations', hint: 'Shifting' },
       { id: 'structures', label: 'Stack & queue', hint: 'LIFO, FIFO' },
+      { id: 'circularQueue', label: 'Circular queue', hint: 'Wrap around' },
       { id: 'linkedList', label: 'Linked list', hint: 'Pointers' },
+      { id: 'doublyLinkedList', label: 'Doubly linked list', hint: 'prev and next' },
       { id: 'bst', label: 'Binary search tree', hint: 'Traversals' },
     ],
   },
@@ -43,6 +49,9 @@ const PAGES = {
   bst: BSTPage,
   graph: GraphPage,
   performance: PerformancePage,
+  arrays: ArrayOperationsPage,
+  circularQueue: CircularQueuePage,
+  doublyLinkedList: DoublyLinkedListPage,
 };
 
 function useTheme() {
@@ -125,7 +134,7 @@ export default function App() {
           {theme === 'dark' ? 'Switch to light' : 'Switch to dark'}
         </button>
         <p className="px-1 text-xs leading-relaxed text-faint">
-          Space plays or pauses. Arrow keys step. R resets.
+          Space plays or pauses. Arrow keys step. Home and End jump. L loops. R resets.
         </p>
       </div>
     </nav>

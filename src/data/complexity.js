@@ -67,6 +67,45 @@ export const complexity = {
     description:
       'Repeatedly inspects the middle element of a sorted array and discards the half where the target cannot lie. Cuts the remaining search space in half on every comparison, requiring at most ⌊log₂(n)⌋ + 1 checks.',
   },
+  circularQueue: {
+    name: 'Circular Queue',
+    space: 'O(n)',
+    operations: [
+      { name: 'Enqueue', complexity: 'O(1)' },
+      { name: 'Dequeue', complexity: 'O(1)' },
+      { name: 'Peek', complexity: 'O(1)' },
+      { name: 'Full or empty check', complexity: 'O(1)' },
+    ],
+    description:
+      'A queue stored in a fixed-size array whose front and rear indexes wrap around with modulo arithmetic. A queue that never wraps wastes every slot the front has already passed and reports "full" while most of the array is empty. The circular version reuses those slots, so a capacity of n really holds n items, and every operation stays O(1) with no shifting.',
+  },
+  doublyLinkedList: {
+    name: 'Doubly Linked List',
+    space: 'O(n)',
+    operations: [
+      { name: 'Insert at head or tail', complexity: 'O(1)' },
+      { name: 'Insert at position', complexity: 'O(n)' },
+      { name: 'Delete a known node', complexity: 'O(1)' },
+      { name: 'Delete by value or position', complexity: 'O(n)' },
+      { name: 'Traverse forward or backward', complexity: 'O(n)' },
+    ],
+    description:
+      'Each node stores a pointer to the previous node as well as the next one. That costs extra memory, but it lets you walk the list in both directions, insert or delete at the tail in O(1) when you keep a tail pointer, and unlink a node you already hold without searching for its predecessor. Reaching a position takes O(n), but you can start from whichever end is nearer.',
+  },
+  array: {
+    name: 'Array',
+    space: 'O(n)',
+    operations: [
+      { name: 'Access or update by index', complexity: 'O(1)' },
+      { name: 'Insert at end', complexity: 'O(1)' },
+      { name: 'Insert at a position', complexity: 'O(n)' },
+      { name: 'Delete at a position', complexity: 'O(n)' },
+      { name: 'Linear search', complexity: 'O(n)' },
+      { name: 'Binary search (sorted)', complexity: 'O(log n)' },
+    ],
+    description:
+      'Elements sit next to each other in memory, so any index can be reached in O(1). The price is that inserting or deleting in the middle must shift every element after that position to keep the block contiguous, which is O(n). A fixed-size array also cannot grow once it is full.',
+  },
   stack: {
     name: 'Stack (LIFO)',
     space: 'O(n)',

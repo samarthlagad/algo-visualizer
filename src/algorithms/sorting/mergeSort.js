@@ -1,3 +1,7 @@
+import { LINES } from '../../data/pseudocode.js';
+
+const L = LINES.merge;
+
 export function getMergeSortSteps(input) {
   const arr = [...input];
   const steps = [];
@@ -9,66 +13,60 @@ export function getMergeSortSteps(input) {
     swapped: [],
     sorted: [],
     range: null,
+    line: L.start,
   });
 
+  function recordWrite(k, left, right, line) {
+    steps.push({
+      array: [...arr],
+      comparing: [],
+      swapped: [k],
+      sorted: [],
+      range: [left, right],
+      line,
+    });
+  }
+
   function merge(left, mid, right) {
-    const L = arr.slice(left, mid + 1);
-    const R = arr.slice(mid + 1, right + 1);
+    const Left = arr.slice(left, mid + 1);
+    const Right = arr.slice(mid + 1, right + 1);
 
     let i = 0;
-    let j = 0; 
-    let k = left; 
+    let j = 0;
+    let k = left;
 
-    while (i < L.length && j < R.length) {
+    while (i < Left.length && j < Right.length) {
       steps.push({
         array: [...arr],
         comparing: [left + i, mid + 1 + j],
         swapped: [],
         sorted: [],
         range: [left, right],
+        line: L.compare,
       });
 
-      if (L[i] <= R[j]) {
-        arr[k] = L[i];
+      if (Left[i] <= Right[j]) {
+        arr[k] = Left[i];
         i++;
       } else {
-        arr[k] = R[j];
+        arr[k] = Right[j];
         j++;
       }
 
-      steps.push({
-        array: [...arr],
-        comparing: [],
-        swapped: [k],
-        sorted: [],
-        range: [left, right],
-      });
-
+      recordWrite(k, left, right, L.write);
       k++;
     }
 
-    while (i < L.length) {
-      arr[k] = L[i];
-      steps.push({
-        array: [...arr],
-        comparing: [],
-        swapped: [k],
-        sorted: [],
-        range: [left, right],
-      });
+    while (i < Left.length) {
+      arr[k] = Left[i];
+      recordWrite(k, left, right, L.leftover);
       i++;
       k++;
     }
 
-    while (j < R.length) {
-      arr[k] = R[j];
-      steps.push({
-        array: [...arr],
-        comparing: [],
-        swapped: [k],
-        sorted: [],
-        range: [left, right],
-      });
+    while (j < Right.length) {
+      arr[k] = Right[j];
+      recordWrite(k, left, right, L.leftover);
       j++;
       k++;
     }
@@ -93,6 +91,7 @@ export function getMergeSortSteps(input) {
     swapped: [],
     sorted: Array.from({ length: n }, (_, idx) => idx),
     range: null,
+    line: L.done,
   });
 
   return steps;

@@ -6,6 +6,7 @@ import { ALGORITHMS } from '../algorithms/sorting';
 import { complexity } from '../data/complexity';
 import { usePlayer } from '../hooks/usePlayer';
 import Bars from '../components/Bars';
+import CodePanel from '../components/CodePanel';
 import Button from '../components/Button';
 import PlayerControls from '../components/PlayerControls';
 import ComplexityPanel from '../components/ComplexityPanel';
@@ -60,7 +61,7 @@ export default function SortingPage() {
   const steps = useMemo(() => ALGORITHMS[algo](arr), [algo, arr]);
   const stats = useMemo(() => ({ total: steps.length, ...countsFromSteps(steps) }), [steps]);
 
-  const { index, isPlaying, delay, next, prev, reset, togglePlay, seek, setDelay } = usePlayer(
+  const { index, isPlaying, delay, next, prev, reset, togglePlay, seek, loop, setLoop, setDelay } = usePlayer(
     steps.length
   );
   const step = steps[Math.min(index, steps.length - 1)];
@@ -120,7 +121,10 @@ export default function SortingPage() {
 
       <Narration message={getStepLabel(step)} />
 
-      <Bars step={step} algo={algo} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <Bars step={step} algo={algo} />
+        <CodePanel algo={algo} line={step.line} />
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="chip">
@@ -147,6 +151,8 @@ export default function SortingPage() {
         onNext={next}
         onReset={reset}
         onSeek={seek}
+        loop={loop}
+        onLoopChange={setLoop}
         onDelayChange={setDelay}
       >
         <Button onClick={handleNewArray} disabled={isPlaying}>

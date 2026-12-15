@@ -15,7 +15,7 @@ const noop = () => {};
  */
 export default function GraphRunView({ run, onExit }) {
   const { steps, nodes, edges, directed, algo, start } = run;
-  const { index, isPlaying, delay, setDelay, togglePlay, seek, next, prev, reset } =
+  const { index, isPlaying, delay, setDelay, togglePlay, seek, loop, setLoop, next, prev, reset } =
     usePlayer(steps.length);
 
   const step = steps[index] ?? steps[0];
@@ -86,6 +86,8 @@ export default function GraphRunView({ run, onExit }) {
         onNext={next}
         onReset={reset}
         onSeek={seek}
+        loop={loop}
+        onLoopChange={setLoop}
         onDelayChange={setDelay}
       >
         <span className="chip">

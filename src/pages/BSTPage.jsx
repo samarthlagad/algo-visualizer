@@ -30,7 +30,7 @@ const EMPTY_HIGHLIGHT = {
 function BSTSession({ steps, autoPlay }) {
   const player = usePlayer(steps.length);
   const { index, play } = player;
-  const { isPlaying, delay, togglePlay, next, prev, reset, seek, setDelay } = player;
+  const { isPlaying, delay, togglePlay, next, prev, reset, seek, loop, setLoop, setDelay } = player;
 
   useEffect(() => {
     if (autoPlay && steps.length > 1) {
@@ -127,6 +127,8 @@ function BSTSession({ steps, autoPlay }) {
         onNext={next}
         onReset={reset}
         onSeek={seek}
+        loop={loop}
+        onLoopChange={setLoop}
         onDelayChange={setDelay}
       />
     </div>

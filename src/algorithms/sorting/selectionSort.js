@@ -1,3 +1,7 @@
+import { LINES } from '../../data/pseudocode.js';
+
+const L = LINES.selection;
+
 export function getSelectionSortSteps(input) {
   const arr = [...input];
   const steps = [];
@@ -9,6 +13,7 @@ export function getSelectionSortSteps(input) {
     comparing: [],
     swapped: [],
     sorted: [],
+    line: L.start,
   });
 
   for (let i = 0; i < n - 1; i++) {
@@ -20,6 +25,7 @@ export function getSelectionSortSteps(input) {
         comparing: [minIdx, j],
         swapped: [],
         sorted: [...sorted],
+        line: L.compare,
       });
 
       if (arr[j] < arr[minIdx]) {
@@ -34,6 +40,7 @@ export function getSelectionSortSteps(input) {
         comparing: [],
         swapped: [i, minIdx],
         sorted: [...sorted],
+        line: L.swap,
       });
     }
 
@@ -45,6 +52,7 @@ export function getSelectionSortSteps(input) {
     comparing: [],
     swapped: [],
     sorted: Array.from({ length: n }, (_, idx) => idx),
+    line: L.done,
   });
 
   return steps;

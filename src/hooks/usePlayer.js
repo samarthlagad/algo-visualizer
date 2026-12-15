@@ -4,7 +4,10 @@ import { useState, useEffect, useCallback } from "react";
 export function usePlayer(totalSteps, initialDelay = 650) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const isPlaying = playing && index < totalSteps - 1;
+  const [loop, setLoop] = useState(false);
+  const lastIndex = Math.max(0, totalSteps - 1);
+  // Without loop, playback stops by itself on the last step. With loop it wraps to step 0.
+  const isPlaying = playing && totalSteps > 1 && (loop || index < lastIndex);
   const [delay, setDelay] = useState(initialDelay);
 
   const play = useCallback(() => {
@@ -52,11 +55,11 @@ export function usePlayer(totalSteps, initialDelay = 650) {
     if (!isPlaying) return;
 
     const timer = setTimeout(() => {
-      setIndex((prev) => prev + 1);
+      setIndex((prev) => (prev >= lastIndex ? 0 : prev + 1));
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [isPlaying, index, delay]);
+  }, [isPlaying, index, delay, lastIndex]);
 
   return {
     index,
@@ -69,6 +72,8 @@ export function usePlayer(totalSteps, initialDelay = 650) {
     reset,
     togglePlay,
     seek,
+    loop,
+    setLoop,
     setDelay,
   };
 }

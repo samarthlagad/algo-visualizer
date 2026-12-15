@@ -6,6 +6,7 @@ import { SEARCH_ALGORITHMS } from '../algorithms/searching';
 import { complexity } from '../data/complexity';
 import { usePlayer } from '../hooks/usePlayer';
 import SearchBars from '../components/SearchBars';
+import CodePanel from '../components/CodePanel';
 import Button from '../components/Button';
 import PlayerControls from '../components/PlayerControls';
 import ComplexityPanel from '../components/ComplexityPanel';
@@ -29,7 +30,7 @@ const MIN_SIZE = 5;
 const clampSize = (n) => Math.min(SEARCH_MAX_LENGTH, Math.max(MIN_SIZE, n));
 
 function idleStep(array) {
-  return { array: [...array], current: null, found: null, low: null, high: null, mid: null, eliminated: [] };
+  return { array: [...array], current: null, found: null, low: null, high: null, mid: null, eliminated: [], line: null };
 }
 
 function getSearchStatusLabel(step, target, algo) {
@@ -80,7 +81,7 @@ export default function SearchPage() {
     return SEARCH_ALGORITHMS[algo](searchArr, target.value);
   }, [algo, searchArr, target.ok, target.value, blocked]);
 
-  const { index, isPlaying, delay, next, prev, reset, togglePlay, seek, setDelay } = usePlayer(
+  const { index, isPlaying, delay, next, prev, reset, togglePlay, seek, loop, setLoop, setDelay } = usePlayer(
     steps.length
   );
   const step = steps[Math.min(index, steps.length - 1)];
@@ -223,7 +224,10 @@ export default function SearchPage() {
 
       <Narration message={message} />
 
-      <SearchBars step={step} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <SearchBars step={step} />
+        <CodePanel algo={algo} line={step.line} />
+      </div>
 
       {explanation && (
         <section className="panel space-y-1.5 p-4" aria-label="Result and explanation">
@@ -246,6 +250,8 @@ export default function SearchPage() {
         onNext={next}
         onReset={reset}
         onSeek={seek}
+        loop={loop}
+        onLoopChange={setLoop}
         onDelayChange={setDelay}
       >
         <Button

@@ -85,8 +85,17 @@ The project is being developed incrementally, starting with fundamental algorith
   - Plain-language explanation of why a search succeeded or failed
   - Binary search never reorders your input: it asks before searching a sorted copy
 
+- [x] **Code synchronization**
+  - Pseudocode panel beside every sorting and searching visualization, with the executing line highlighted
+  - Every step records its line by name, so the text and the highlight cannot drift apart (checked by tests)
+
+- [x] **More data structures**
+  - Circular queue: enqueue and dequeue with front and rear pointers wrapping around a ring, full and empty conditions, and a note on when a non-circular queue would already be full
+  - Doubly linked list: insert at head, tail or position, delete by value or position, forward and backward traversal, with each prev and next pointer rewired in its own step
+  - Array operations: insert, delete, update and traverse with every shifted element shown, plus linear and binary search with pseudocode
+
 - [x] **Learning tools**
-  - Step-by-step playback, speed control, step scrubber, keyboard shortcuts
+  - Step-by-step playback, speed control (shown as a multiple of normal), step scrubber, first/last jump, loop, keyboard shortcuts
   - Complexity notes, light and dark themes, automated tests (Vitest) and CI
 
 ### In progress
@@ -95,8 +104,8 @@ The project is being developed incrementally, starting with fundamental algorith
 
 ### Planned
 
-- [ ] Pseudocode panel with the current line highlighted
-- [ ] AVL tree, heaps, doubly linked list
+- [ ] Heap and priority queue, hash tables (chaining and linear probing)
+- [ ] AVL tree and trie
 - [ ] Weighted graphs: Dijkstra, Prim, Kruskal
 - [ ] Adjacency matrix view
 - [ ] Recursion and call-stack visualizations
