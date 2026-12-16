@@ -106,6 +106,38 @@ export const complexity = {
     description:
       'Elements sit next to each other in memory, so any index can be reached in O(1). The price is that inserting or deleting in the middle must shift every element after that position to keep the block contiguous, which is O(n). A fixed-size array also cannot grow once it is full.',
   },
+  heap: {
+    name: 'Binary Heap',
+    space: 'O(n)',
+    operations: [
+      { name: 'Peek (read the root)', complexity: 'O(1)' },
+      { name: 'Insert', complexity: 'O(log n)' },
+      { name: 'Remove the root', complexity: 'O(log n)' },
+      { name: 'Build from an array', complexity: 'O(n)' },
+    ],
+    description:
+      'A complete binary tree stored in an array where every parent is smaller than its children (min-heap) or larger (max-heap). The best item is always at index 0. Inserting adds a leaf and sifts it up, and removing the root moves the last leaf to the top and sifts it down. Both walk at most one path of height log n. Building a heap by sifting down from the last parent is O(n), not O(n log n), because most nodes are near the bottom and barely move.',
+  },
+  priorityQueue: {
+    name: 'Priority Queue',
+    space: 'O(n)',
+    operations: [
+      { name: 'Enqueue with a priority', complexity: 'O(log n)' },
+      { name: 'Dequeue the highest priority', complexity: 'O(log n)' },
+      { name: 'Peek at the highest priority', complexity: 'O(1)' },
+    ],
+    description:
+      'A queue where the item that leaves is the one with the highest priority, not the oldest one. A heap is the usual way to build one, which gives O(log n) for both enqueue and dequeue. A sorted array would make dequeue O(1) but enqueue O(n), and an unsorted array would make enqueue O(1) but dequeue O(n). Operating systems use priority queues for scheduling, and Dijkstra and Prim use them to pick the next closest vertex.',
+  },
+  hashTable: {
+    name: 'Hash Table',
+    best: 'O(1)',
+    average: 'O(1)',
+    worst: 'O(n)',
+    space: 'O(n)',
+    description:
+      'A hash function turns a key into an array index, so a key can be found without searching. Two keys can land on the same index (a collision). Chaining keeps a list of keys in each bucket. Linear probing walks to the next free slot, and needs tombstones so that deleting does not break later searches. With a sensible load factor both give O(1) on average, but if many keys collide an operation can degrade to O(n).',
+  },
   stack: {
     name: 'Stack (LIFO)',
     space: 'O(n)',

@@ -94,6 +94,11 @@ The project is being developed incrementally, starting with fundamental algorith
   - Doubly linked list: insert at head, tail or position, delete by value or position, forward and backward traversal, with each prev and next pointer rewired in its own step
   - Array operations: insert, delete, update and traverse with every shifted element shown, plus linear and binary search with pseudocode
 
+- [x] **Heap, priority queue and hashing**
+  - Min-heap and max-heap shown as a tree and as an array side by side, with insert (sift up), remove root (sift down), peek and bottom-up heapify of any typed array
+  - Priority queue view with named tasks, where the most urgent task leaves first
+  - Hash table with the hash function worked out for numbers and words, separate chaining and linear probing (with tombstones), search, insert, delete, load factor and collision counts
+
 - [x] **Learning tools**
   - Step-by-step playback, speed control (shown as a multiple of normal), step scrubber, first/last jump, loop, keyboard shortcuts
   - Complexity notes, light and dark themes, automated tests (Vitest) and CI
@@ -104,7 +109,6 @@ The project is being developed incrementally, starting with fundamental algorith
 
 ### Planned
 
-- [ ] Heap and priority queue, hash tables (chaining and linear probing)
 - [ ] AVL tree and trie
 - [ ] Weighted graphs: Dijkstra, Prim, Kruskal
 - [ ] Adjacency matrix view

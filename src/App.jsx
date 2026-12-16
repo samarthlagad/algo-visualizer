@@ -11,6 +11,8 @@ const PerformancePage = lazy(() => import('./pages/PerformancePage'));
 const CircularQueuePage = lazy(() => import('./pages/CircularQueuePage'));
 const DoublyLinkedListPage = lazy(() => import('./pages/DoublyLinkedListPage'));
 const ArrayOperationsPage = lazy(() => import('./pages/ArrayOperationsPage'));
+const HeapPage = lazy(() => import('./pages/HeapPage'));
+const HashTablePage = lazy(() => import('./pages/HashTablePage'));
 
 const GROUPS = [
   {
@@ -29,6 +31,8 @@ const GROUPS = [
       { id: 'linkedList', label: 'Linked list', hint: 'Pointers' },
       { id: 'doublyLinkedList', label: 'Doubly linked list', hint: 'prev and next' },
       { id: 'bst', label: 'Binary search tree', hint: 'Traversals' },
+      { id: 'heap', label: 'Heap & priority queue', hint: 'Sift up and down' },
+      { id: 'hashTable', label: 'Hash table', hint: 'Collisions' },
     ],
   },
   {
@@ -52,6 +56,8 @@ const PAGES = {
   arrays: ArrayOperationsPage,
   circularQueue: CircularQueuePage,
   doublyLinkedList: DoublyLinkedListPage,
+  heap: HeapPage,
+  hashTable: HashTablePage,
 };
 
 function useTheme() {
