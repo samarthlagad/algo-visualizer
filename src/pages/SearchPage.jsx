@@ -2,7 +2,8 @@ import { useState, useMemo, useId } from 'react';
 import PageHeader from '../components/PageHeader';
 import Narration from '../components/Narration';
 import ArrayInput from '../components/ArrayInput';
-import { SEARCH_ALGORITHMS } from '../algorithms/searching';
+import { SEARCH_ALGORITHMS, REQUIRES_SORTED } from '../algorithms/searching';
+import AuxPanel from '../components/AuxPanel';
 import { complexity } from '../data/complexity';
 import { usePlayer } from '../hooks/usePlayer';
 import SearchBars from '../components/SearchBars';
@@ -34,6 +35,7 @@ function idleStep(array) {
 }
 
 function getSearchStatusLabel(step, target, algo) {
+  if (step.note) return step.note;
   const rangeText =
     algo === 'binary' && step.low !== null && step.high !== null
       ? `, range [${step.low}, ${step.high}]`
@@ -70,7 +72,7 @@ export default function SearchPage() {
   const target = parseTargetInput(targetText);
 
   const alreadySorted = isSortedAscending(arr);
-  const needsSortedInput = algo === 'binary' && !alreadySorted;
+  const needsSortedInput = REQUIRES_SORTED.has(algo) && !alreadySorted;
   const blocked = needsSortedInput && !useSortedCopy;
   const usingSortedCopy = needsSortedInput && useSortedCopy;
 
@@ -119,14 +121,14 @@ export default function SearchPage() {
   const message = !target.ok
     ? 'Enter a valid target to begin the search.'
     : blocked
-      ? 'Binary search is waiting for a sorted array. See the message below.'
+      ? `${info.name} is waiting for a sorted array. See the message below.`
       : getSearchStatusLabel(step, target.value, algo);
 
   return (
     <div className="space-y-5">
       <PageHeader
         title={info.name}
-        badge={algo === 'binary' ? 'Needs a sorted array' : undefined}
+        badge={REQUIRES_SORTED.has(algo) ? 'Needs a sorted array' : undefined}
         subtitle="Type your own array and target. Try a value that is in the array and one that is not, and compare how many checks each strategy needs."
       >
         <select
@@ -194,7 +196,7 @@ export default function SearchPage() {
         <section role="alert" className="panel space-y-3 border-compare p-4">
           <h2 className="text-sm font-semibold text-ink">This array is not sorted</h2>
           <p className="text-sm text-muted">
-            Binary search discards half of the range at every step, which only works when the values
+            {info.name} skips over elements by reasoning about their order, which only works when the values
             are in ascending order. Your array is <span className="font-mono">{formatArray(arr)}</span>.
             Your input will not be changed.
           </p>
@@ -225,7 +227,10 @@ export default function SearchPage() {
       <Narration message={message} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <SearchBars step={step} />
+        <div className="space-y-4">
+          <SearchBars step={step} />
+          <AuxPanel aux={step.aux} />
+        </div>
         <CodePanel algo={algo} line={step.line} />
       </div>
 

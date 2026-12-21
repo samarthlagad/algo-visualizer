@@ -13,13 +13,15 @@ const DoublyLinkedListPage = lazy(() => import('./pages/DoublyLinkedListPage'));
 const ArrayOperationsPage = lazy(() => import('./pages/ArrayOperationsPage'));
 const HeapPage = lazy(() => import('./pages/HeapPage'));
 const HashTablePage = lazy(() => import('./pages/HashTablePage'));
+const RecursionPage = lazy(() => import('./pages/RecursionPage'));
 
 const GROUPS = [
   {
     title: 'Algorithms',
     items: [
-      { id: 'sorting', label: 'Sorting', hint: '5 algorithms' },
-      { id: 'searching', label: 'Searching', hint: 'Linear, binary' },
+      { id: 'sorting', label: 'Sorting', hint: '8 algorithms' },
+      { id: 'searching', label: 'Searching', hint: '5 algorithms' },
+      { id: 'recursion', label: 'Recursion', hint: 'Call stack' },
     ],
   },
   {
@@ -58,6 +60,7 @@ const PAGES = {
   doublyLinkedList: DoublyLinkedListPage,
   heap: HeapPage,
   hashTable: HashTablePage,
+  recursion: RecursionPage,
 };
 
 function useTheme() {

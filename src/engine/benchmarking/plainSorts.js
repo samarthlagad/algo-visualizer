@@ -161,10 +161,93 @@ function quickSort(a) {
   return { comparisons, swaps, writes: 2 * swaps };
 }
 
+/**
+ * Counting sort, stable. Finding the minimum and maximum is set-up and is not counted
+ * as a comparison. No elements are compared with each other while sorting. The only
+ * writes into the array are the n copies from the output back into A.
+ */
+function countingSort(a) {
+  const n = a.length;
+  if (n === 0) return { comparisons: 0, swaps: 0, writes: 0 };
+
+  let min = a[0];
+  let max = a[0];
+  for (let i = 1; i < n; i++) {
+    if (a[i] < min) min = a[i];
+    if (a[i] > max) max = a[i];
+  }
+
+  const count = new Array(max - min + 1).fill(0);
+  for (let i = 0; i < n; i++) count[a[i] - min]++;
+  for (let v = 1; v < count.length; v++) count[v] += count[v - 1];
+
+  const output = new Array(n);
+  for (let i = n - 1; i >= 0; i--) output[--count[a[i] - min]] = a[i];
+
+  for (let i = 0; i < n; i++) a[i] = output[i];
+  return { comparisons: 0, swaps: 0, writes: n };
+}
+
+/** LSD radix sort, base 10, using a stable counting pass per digit. n writes per pass. Only negatives are shifted. */
+function radixSort(a) {
+  const n = a.length;
+  if (n === 0) return { comparisons: 0, swaps: 0, writes: 0 };
+
+  let min = a[0];
+  let max = a[0];
+  for (let i = 1; i < n; i++) {
+    if (a[i] < min) min = a[i];
+    if (a[i] > max) max = a[i];
+  }
+
+  const shift = Math.min(0, min); // only negatives are shifted
+  const maxKey = max - shift;
+  const passes = Math.max(1, String(maxKey).length);
+  const output = new Array(n);
+  let writes = 0;
+
+  for (let pass = 0, exp = 1; pass < passes; pass++, exp *= 10) {
+    const count = new Array(10).fill(0);
+    for (let i = 0; i < n; i++) count[Math.floor((a[i] - shift) / exp) % 10]++;
+    for (let d = 1; d < 10; d++) count[d] += count[d - 1];
+    for (let i = n - 1; i >= 0; i--) output[--count[Math.floor((a[i] - shift) / exp) % 10]] = a[i];
+    for (let i = 0; i < n; i++) a[i] = output[i];
+    writes += n;
+  }
+  return { comparisons: 0, swaps: 0, writes };
+}
+
+/** Shell sort with gaps n/2, n/4, ..., 1 and swap-based gapped insertion. */
+function shellSort(a) {
+  const n = a.length;
+  let comparisons = 0;
+  let swaps = 0;
+
+  for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    for (let i = gap; i < n; i++) {
+      for (let j = i; j >= gap; j -= gap) {
+        comparisons++;
+        if (a[j - gap] > a[j]) {
+          const t = a[j - gap];
+          a[j - gap] = a[j];
+          a[j] = t;
+          swaps++;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+  return { comparisons, swaps, writes: 2 * swaps };
+}
+
 export const PLAIN_SORTS = {
   bubble: { name: 'Bubble Sort', sort: bubbleSort },
   selection: { name: 'Selection Sort', sort: selectionSort },
   insertion: { name: 'Insertion Sort', sort: insertionSort },
+  shell: { name: 'Shell Sort', sort: shellSort },
   merge: { name: 'Merge Sort', sort: mergeSort },
   quick: { name: 'Quick Sort', sort: quickSort },
+  counting: { name: 'Counting Sort', sort: countingSort },
+  radix: { name: 'Radix Sort', sort: radixSort },
 };

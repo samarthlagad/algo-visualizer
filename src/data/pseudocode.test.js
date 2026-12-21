@@ -84,7 +84,9 @@ describe('searching steps point at real lines', () => {
           expect(s.line).toBeLessThan(PSEUDOCODE[key].length);
         }
         const last = steps.at(-1);
-        expect(last.line).toBe(last.found !== null ? LINES[key].found : LINES[key].notFound);
+        // A recursive search finishes by returning through its callers, so it ends on that line
+        const closing = [last.found !== null ? LINES[key].found : LINES[key].notFound, LINES[key].returnUp];
+        expect(closing).toContain(last.line);
       }
     }
   });

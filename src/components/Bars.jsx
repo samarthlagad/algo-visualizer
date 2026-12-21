@@ -40,7 +40,7 @@ export default function Bars({ step, algo }) {
   const caption = getCaption(step, algo);
 
   const legend = [
-    { color: 'compare', label: 'Comparing' },
+    { color: 'compare', label: step.comparing?.length === 1 ? 'Reading' : 'Comparing' },
     { color: 'swap', label: 'Swapped or written' },
     { color: 'good', label: 'Sorted' },
     ...(step.pivot !== undefined && step.pivot !== null

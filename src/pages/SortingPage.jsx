@@ -7,6 +7,7 @@ import { complexity } from '../data/complexity';
 import { usePlayer } from '../hooks/usePlayer';
 import Bars from '../components/Bars';
 import CodePanel from '../components/CodePanel';
+import AuxPanel from '../components/AuxPanel';
 import Button from '../components/Button';
 import PlayerControls from '../components/PlayerControls';
 import ComplexityPanel from '../components/ComplexityPanel';
@@ -19,6 +20,7 @@ const clampSize = (n) => Math.min(SORTING_MAX_LENGTH, Math.max(MIN_SIZE, n));
 
 function getStepLabel(step) {
   if (!step) return '';
+  if (step.note) return step.note;
 
   const isAllSorted =
     step.array.length > 0 &&
@@ -122,7 +124,10 @@ export default function SortingPage() {
       <Narration message={getStepLabel(step)} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <Bars step={step} algo={algo} />
+        <div className="space-y-4">
+          <Bars step={step} algo={algo} />
+          <AuxPanel aux={step.aux} />
+        </div>
         <CodePanel algo={algo} line={step.line} />
       </div>
 

@@ -99,6 +99,18 @@ The project is being developed incrementally, starting with fundamental algorith
   - Priority queue view with named tasks, where the most urgent task leaves first
   - Hash table with the hash function worked out for numbers and words, separate chaining and linear probing (with tombstones), search, insert, delete, load factor and collision counts
 
+- [x] **More sorting and searching algorithms**
+  - Shell sort, counting sort and radix sort, with count arrays, output arrays and the current gap or digit shown beside the bars
+  - Jump search, interpolation search and recursive binary search, including a live call stack that grows and shrinks
+  - Each has pseudocode highlighting, plain-language step notes, complexity notes and Performance Lab benchmarks
+  - Algorithms that need ordered data refuse an unsorted array and only sort a copy if you ask
+
+- [x] **Recursion visualization**
+  - Fibonacci as a call tree that grows as calls are made, with plain recursion and memoization side by side (the repeated work and the memo table are shown, with the exact call counts)
+  - Factorial as a chain of calls waiting on the call stack, multiplying on the way back up
+  - Tower of Hanoi with the pegs, every move numbered, and the recursive calls on the stack
+  - Pseudocode highlighting, a live call stack and plain-language notes on every call and return
+
 - [x] **Learning tools**
   - Step-by-step playback, speed control (shown as a multiple of normal), step scrubber, first/last jump, loop, keyboard shortcuts
   - Complexity notes, light and dark themes, automated tests (Vitest) and CI

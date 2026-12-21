@@ -30,6 +30,31 @@ export function explainSearchResult({ algo, array, target, steps }) {
 
   if (n === 0) {
     why = 'The array is empty, so there is nothing to search.';
+  } else if (algo === 'jump' || algo === 'interpolation' || algo === 'binaryRecursive') {
+    if (!isSortedAscending(array)) {
+      why = 'This search only works on a sorted array, so this result cannot be trusted.';
+    } else if (algo === 'jump') {
+      const m = Math.max(1, Math.floor(Math.sqrt(n)));
+      why = found
+        ? `Jump search hops ahead in blocks of ${m} (about the square root of ${n}) until a block ends at a value that is not smaller than ${target}, then scans that block from the left. It found ${target} at index ${last.found} after ${plural(comparisons, 'check')}.`
+        : `Jump search hopped through the blocks of ${m} and scanned the one block where ${target} would have to be. It is not there, so ${target} is not in the array, after ${plural(comparisons, 'check')}.`;
+    } else if (algo === 'interpolation') {
+      const { below, above } = neighbours(array, target);
+      const place =
+        below === null
+          ? `It is smaller than every element.`
+          : above === null
+            ? `It is larger than every element.`
+            : `It would belong between ${below} and ${above}.`;
+      why = found
+        ? `Interpolation search estimated the position from ${target}'s value relative to the values at both ends of the range, instead of always taking the middle. It found ${target} at index ${last.found} after ${plural(comparisons, 'probe')}. It is fastest when the values are spread evenly.`
+        : `Each estimate narrowed the range until ${target} was outside the values that were left, after ${plural(comparisons, 'probe')}. ${place}`;
+    } else {
+      const depth = steps.reduce((deepest, s) => Math.max(deepest, s.aux?.[0]?.frames?.length ?? 0), 0);
+      why = found
+        ? `Each call checked the middle and called itself on one half. The recursion went ${plural(depth, 'call')} deep before ${target} was found at index ${last.found}. Every call waited on the call stack for the deeper call to return, which is why recursive binary search uses O(log n) memory.`
+        : `Each call checked the middle and called itself on one half until the range was empty (the base case), ${plural(depth, 'call')} deep. ${target} is therefore not in the array.`;
+    }
   } else if (algo === 'binary') {
     if (!isSortedAscending(array)) {
       why = 'Binary search only works on a sorted array, so this result cannot be trusted.';
