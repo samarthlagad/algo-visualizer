@@ -8,6 +8,9 @@ import { usePlayer } from '../hooks/usePlayer';
 import Bars from '../components/Bars';
 import CodePanel from '../components/CodePanel';
 import AuxPanel from '../components/AuxPanel';
+import StatusBar from '../components/StatusBar';
+import Icon from '../components/icons';
+import { complexityMeta, executionStatus } from '../utils/complexityMeta';
 import Button from '../components/Button';
 import PlayerControls from '../components/PlayerControls';
 import ComplexityPanel from '../components/ComplexityPanel';
@@ -57,6 +60,7 @@ export default function SortingPage() {
   const [arr, setArr] = useState([...DEFAULT_ARRAY]);
   const [source, setSource] = useState('default'); // 'default' | 'custom' | preset key
   const [inputText, setInputText] = useState(DEFAULT_ARRAY.join(', '));
+  const [generation, setGeneration] = useState(0); // bumped whenever the array changes, to replay the rise-in
 
   const info = complexity[algo];
 
@@ -73,6 +77,7 @@ export default function SortingPage() {
     setArr(values);
     setSource(nextSource);
     setInputText(values.join(', '));
+    setGeneration((g) => g + 1);
     reset();
   };
 
@@ -93,6 +98,7 @@ export default function SortingPage() {
     <div className="space-y-5">
       <PageHeader
         title={info.name}
+        meta={complexityMeta(info)}
         subtitle="Same array, different strategy. Type your own numbers or pick a preset, then watch every comparison and swap."
       >
         <select
@@ -125,26 +131,22 @@ export default function SortingPage() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="space-y-4">
-          <Bars step={step} algo={algo} />
+          <Bars step={step} algo={algo} generation={generation} />
           <AuxPanel aux={step.aux} />
         </div>
         <CodePanel algo={algo} line={step.line} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="chip">
-          Steps <strong className="font-mono text-ink">{stats.total}</strong>
-        </span>
-        <span className="chip">
-          Comparisons <strong className="font-mono text-compare">{stats.comparisons}</strong>
-        </span>
-        <span className="chip">
-          Swaps <strong className="font-mono text-swap">{stats.swaps}</strong>
-        </span>
-        <span className="chip">
-          Writes <strong className="font-mono text-swap">{stats.writes}</strong>
-        </span>
-      </div>
+      <StatusBar
+        status={executionStatus({ isPlaying, index, total: steps.length })}
+        step={index + 1}
+        total={stats.total}
+        stats={[
+          { label: 'Comparisons', value: stats.comparisons, tone: 'text-compare' },
+          { label: 'Swaps', value: stats.swaps, tone: 'text-swap' },
+          { label: 'Writes', value: stats.writes, tone: 'text-swap' },
+        ]}
+      />
 
       <PlayerControls
         isPlaying={isPlaying}
@@ -161,11 +163,12 @@ export default function SortingPage() {
         onDelayChange={setDelay}
       >
         <Button onClick={handleNewArray} disabled={isPlaying}>
+          <Icon name="shuffle" size={14} />
           New array
         </Button>
 
-        <label className="ml-2 flex items-center gap-2 text-sm text-muted">
-          <span>Size: {arr.length}</span>
+        <label className="flex items-center gap-2 text-xs text-muted">
+          <span className="font-mono tabular-nums">Size: {arr.length}</span>
           <input
             type="range"
             min={MIN_SIZE}
@@ -174,7 +177,8 @@ export default function SortingPage() {
             disabled={isPlaying}
             onChange={(e) => handleSizeChange(Number(e.target.value))}
             aria-label="Array size"
-            className="accent-brand disabled:cursor-not-allowed disabled:opacity-50"
+            style={{ '--pct': `${((clampSize(arr.length) - MIN_SIZE) / (SORTING_MAX_LENGTH - MIN_SIZE)) * 100}%` }}
+            className="w-32"
           />
         </label>
       </PlayerControls>

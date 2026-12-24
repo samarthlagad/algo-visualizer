@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RecursionPage from './RecursionPage';
+import { codeLines } from '../test/codeLines';
 
 afterEach(cleanup);
 
@@ -22,7 +23,7 @@ describe('Recursion page: Fibonacci', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Recursion');
     expect(screen.getByRole('img', { name: 'Call tree with 1 call' })).toBeTruthy();
     expect(nodes(container)).toHaveLength(1);
-    expect(screen.getByText('fib(n):')).toBeTruthy();
+    expect(codeLines()).toContain('fib(n):');
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
   });
 
@@ -75,7 +76,7 @@ describe('Recursion page: Fibonacci', () => {
     const user = userEvent.setup();
     const { container } = render(<RecursionPage />);
     await user.selectOptions(screen.getByLabelText('Strategy'), 'memo');
-    expect(screen.getByText('fib(n, memo):')).toBeTruthy();
+    expect(codeLines()).toContain('fib(n, memo):');
     finish();
     expect(nodes(container)).toHaveLength(9);
     expect(container.querySelectorAll('[data-status="memo"]')).toHaveLength(3);
@@ -153,7 +154,7 @@ describe('Recursion page: factorial', () => {
     const { container } = render(<RecursionPage />);
     await openFactorial(user);
     expect(screen.queryByLabelText('Strategy')).toBeNull();
-    expect(screen.getByText('fact(n):')).toBeTruthy();
+    expect(codeLines()).toContain('fact(n):');
 
     finish();
     expect(nodes(container)).toHaveLength(4);
@@ -204,7 +205,7 @@ describe('Recursion page: Tower of Hanoi', () => {
     expect(screen.getByRole('img', { name: 'Tower of Hanoi pegs' })).toBeTruthy();
     expect(pegDiscs(container, 'A')).toEqual([3, 2, 1]);
     expect(pegDiscs(container, 'C')).toEqual([]);
-    expect(screen.getByText('hanoi(n, from, to, via):')).toBeTruthy();
+    expect(codeLines()).toContain('hanoi(n, from, to, via):');
   });
 
   it('solves 3 discs in 7 moves, ending on peg C', async () => {

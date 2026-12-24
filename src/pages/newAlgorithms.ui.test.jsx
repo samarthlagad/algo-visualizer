@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import SortingPage from './SortingPage';
 import SearchPage from './SearchPage';
 import PerformancePage from './PerformancePage';
+import { codeLines } from '../test/codeLines';
 
 afterEach(cleanup);
 
@@ -43,7 +44,7 @@ describe('new sorting algorithms on the sorting page', () => {
     await choose(user, 'counting');
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Counting Sort');
-    expect(screen.getByText('countingSort(A):')).toBeTruthy();
+    expect(codeLines()).toContain('countingSort(A):');
 
     goToStep(1);
     expect(narration()).toMatch(/smallest value is 3 and the largest is 89, so counting sort needs 87 buckets/);

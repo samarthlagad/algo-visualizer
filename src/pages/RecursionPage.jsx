@@ -7,6 +7,7 @@ import HanoiView from '../components/HanoiView';
 import CodePanel from '../components/CodePanel';
 import AuxPanel from '../components/AuxPanel';
 import { complexity } from '../data/complexity';
+import { complexityMeta } from '../utils/complexityMeta';
 import { getFibonacciSteps, getFibonacciMemoSteps, FIB_MAX_NAIVE, FIB_MAX_MEMO } from '../algorithms/recursion/fibonacci';
 import { getFactorialSteps, FACTORIAL_MAX } from '../algorithms/recursion/factorial';
 import { getHanoiSteps, HANOI_MAX_DISCS } from '../algorithms/recursion/hanoi';
@@ -72,6 +73,7 @@ export default function RecursionPage() {
     <div className="space-y-5">
       <PageHeader
         title="Recursion"
+        meta={complexityMeta(complexity[key])}
         subtitle="A function that calls itself. Watch each call pushed on the call stack, the tree of calls it builds, and the answers returning back up."
       >
         <select

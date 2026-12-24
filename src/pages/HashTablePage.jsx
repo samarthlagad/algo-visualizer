@@ -5,6 +5,7 @@ import ComplexityPanel from '../components/ComplexityPanel';
 import OperationPlayer from '../components/OperationPlayer';
 import HashTableView from '../components/HashTableView';
 import { complexity } from '../data/complexity';
+import { complexityMeta } from '../utils/complexityMeta';
 import {
   createHashTable,
   parseHashKey,
@@ -73,6 +74,7 @@ export default function HashTablePage() {
     <div className="space-y-5">
       <PageHeader
         title="Hash table"
+        meta={complexityMeta(complexity.hashTable)}
         subtitle="A hash function turns a key into an index, so a key can be found without searching. See what happens when two keys want the same place."
       >
         <select

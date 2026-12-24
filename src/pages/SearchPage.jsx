@@ -4,6 +4,9 @@ import Narration from '../components/Narration';
 import ArrayInput from '../components/ArrayInput';
 import { SEARCH_ALGORITHMS, REQUIRES_SORTED } from '../algorithms/searching';
 import AuxPanel from '../components/AuxPanel';
+import StatusBar from '../components/StatusBar';
+import Icon from '../components/icons';
+import { complexityMeta, executionStatus } from '../utils/complexityMeta';
 import { complexity } from '../data/complexity';
 import { usePlayer } from '../hooks/usePlayer';
 import SearchBars from '../components/SearchBars';
@@ -67,6 +70,7 @@ export default function SearchPage() {
   const [targetText, setTargetText] = useState(String(DEFAULT_TARGET));
   // Binary search only: the user explicitly chose to search a sorted COPY of their array.
   const [useSortedCopy, setUseSortedCopy] = useState(false);
+  const [generation, setGeneration] = useState(0); // bumped whenever the array changes, to replay the rise-in
 
   const info = complexity[algo];
   const target = parseTargetInput(targetText);
@@ -97,6 +101,7 @@ export default function SearchPage() {
     setArr(values);
     setSource(nextSource);
     setInputText(values.join(', '));
+    setGeneration((g) => g + 1);
     reset();
   };
   const regenerationPattern = source in PRESETS ? source : 'random';
@@ -129,6 +134,7 @@ export default function SearchPage() {
       <PageHeader
         title={info.name}
         badge={REQUIRES_SORTED.has(algo) ? 'Needs a sorted array' : undefined}
+        meta={complexityMeta(info)}
         subtitle="Type your own array and target. Try a value that is in the array and one that is not, and compare how many checks each strategy needs."
       >
         <select
@@ -228,11 +234,22 @@ export default function SearchPage() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="space-y-4">
-          <SearchBars step={step} />
+          <SearchBars step={step} generation={generation} />
           <AuxPanel aux={step.aux} />
         </div>
         <CodePanel algo={algo} line={step.line} />
       </div>
+
+      <StatusBar
+        status={executionStatus({ isPlaying, index, total: steps.length })}
+        step={index + 1}
+        total={steps.length}
+        stats={
+          hasResult
+            ? [{ label: 'Comparisons', value: explanation.comparisons, tone: 'text-compare' }]
+            : []
+        }
+      />
 
       {explanation && (
         <section className="panel space-y-1.5 p-4" aria-label="Result and explanation">
@@ -268,10 +285,11 @@ export default function SearchPage() {
             )
           }
         >
+          <Icon name="shuffle" size={14} />
           New array
         </Button>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <span>Size: {arr.length}</span>
+        <label className="flex items-center gap-2 text-xs text-muted">
+          <span className="font-mono tabular-nums">Size: {arr.length}</span>
           <input
             type="range"
             min={MIN_SIZE}
@@ -282,7 +300,8 @@ export default function SearchPage() {
               commit(generatePreset(regenerationPattern, Number(e.target.value)), regenerationPattern)
             }
             aria-label="Array size"
-            className="accent-brand disabled:cursor-not-allowed disabled:opacity-50"
+            style={{ '--pct': `${((clampSize(arr.length) - MIN_SIZE) / (SEARCH_MAX_LENGTH - MIN_SIZE)) * 100}%` }}
+            className="w-32"
           />
         </label>
       </PlayerControls>

@@ -4,6 +4,7 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SortingPage from './SortingPage';
 import SearchPage from './SearchPage';
+import { codeLines } from '../test/codeLines';
 
 afterEach(cleanup);
 
@@ -49,7 +50,7 @@ describe('code synchronization on the sorting page', () => {
     const user = userEvent.setup();
     render(<SortingPage />);
     await user.selectOptions(screen.getByLabelText('Algorithm'), 'quick');
-    expect(screen.getByText('p = partition(A, low, high)')).toBeTruthy();
+    expect(codeLines()).toContain('p = partition(A, low, high)');
     goToStep(2);
     expect(activeLine()).toBe('if A[j] < pivot:');
   });

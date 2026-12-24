@@ -111,6 +111,11 @@ The project is being developed incrementally, starting with fundamental algorith
   - Tower of Hanoi with the pegs, every move numbered, and the recursive calls on the stack
   - Pseudocode highlighting, a live call stack and plain-language notes on every call and return
 
+- [x] **Interface**
+  - Dark-first developer-tool design with a matching light theme, a grouped icon sidebar, an editor-style pseudocode panel with syntax colouring, a status bar and a debugger-style playback bar
+  - Responsive: sidebar drawer on tablet and mobile, panels stack, nothing scrolls sideways
+  - Colour contrast of both themes is checked by tests (see `docs/design-system.md`)
+
 - [x] **Learning tools**
   - Step-by-step playback, speed control (shown as a multiple of normal), step scrubber, first/last jump, loop, keyboard shortcuts
   - Complexity notes, light and dark themes, automated tests (Vitest) and CI

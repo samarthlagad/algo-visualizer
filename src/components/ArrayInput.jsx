@@ -42,67 +42,69 @@ export default function ArrayInput({
         : (PRESETS[activeSource] ?? '');
 
   return (
-    <section className="panel space-y-3 p-4" aria-label="Input array">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-semibold text-ink">
+    <section className="panel" aria-label="Input array">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-raised px-3 py-1.5">
+        <label htmlFor={id} className="text-xs font-medium text-muted">
           Custom array
         </label>
         {sourceLabel && <span className="chip">Current input: {sourceLabel}</span>}
       </div>
 
-      <div className="flex flex-wrap items-start gap-2">
-        <input
-          id={id}
-          type="text"
-          inputMode="text"
-          autoComplete="off"
-          spellCheck={false}
-          value={text}
-          disabled={disabled}
-          placeholder="45, 12, 89, 3, 67, 21, 5"
-          aria-invalid={!parsed.ok}
-          aria-describedby={`${messageId} ${hintId}`}
-          onChange={(e) => onTextChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              apply();
-            }
-          }}
-          className={`field min-w-[14rem] flex-1 font-mono ${parsed.ok ? '' : 'border-swap'}`}
-        />
-        <Button variant="primary" onClick={apply} disabled={disabled || !parsed.ok}>
-          Use this array
-        </Button>
-        <Button onClick={onReset} disabled={disabled}>
-          Reset to default
-        </Button>
+      <div className="space-y-2 p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            id={id}
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            spellCheck={false}
+            value={text}
+            disabled={disabled}
+            placeholder="45, 12, 89, 3, 67, 21, 5"
+            aria-invalid={!parsed.ok}
+            aria-describedby={`${messageId} ${hintId}`}
+            onChange={(e) => onTextChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                apply();
+              }
+            }}
+            className="field min-w-[14rem] flex-1 font-mono text-[13px]"
+          />
+          <Button variant="primary" onClick={apply} disabled={disabled || !parsed.ok}>
+            Use this array
+          </Button>
+          <Button onClick={onReset} disabled={disabled}>
+            Reset to default
+          </Button>
+        </div>
+
+        <p
+          id={messageId}
+          role={parsed.ok ? 'status' : 'alert'}
+          className={`flex items-center gap-1.5 text-xs ${parsed.ok ? 'text-good' : 'text-swap'}`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${parsed.ok ? 'bg-good' : 'bg-swap'}`} aria-hidden="true" />
+          {parsed.ok
+            ? `Valid input. ${parsed.count} element${parsed.count === 1 ? '' : 's'}.`
+            : parsed.error}
+        </p>
+        <p id={hintId} className="text-[11.5px] text-faint">
+          Whole numbers from {INPUT_LIMITS.min} to {INPUT_LIMITS.max}, separated by commas. Up to{' '}
+          {maxLength} values. Press Enter to use it.
+        </p>
       </div>
 
-      <p
-        id={messageId}
-        role={parsed.ok ? 'status' : 'alert'}
-        className={`text-sm ${parsed.ok ? 'text-good' : 'text-swap'}`}
-      >
-        {parsed.ok
-          ? `Valid input. ${parsed.count} element${parsed.count === 1 ? '' : 's'}.`
-          : parsed.error}
-      </p>
-      <p id={hintId} className="text-xs text-muted">
-        Whole numbers from {INPUT_LIMITS.min} to {INPUT_LIMITS.max}, separated by commas. Up to{' '}
-        {maxLength} values. Press Enter to use it.
-      </p>
-
-      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-        <span className="text-sm text-muted">Presets</span>
-        <div role="group" aria-label="Input presets" className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2">
+        <span className="text-xs text-muted">Presets</span>
+        <div role="group" aria-label="Input presets" className="flex flex-wrap gap-1.5">
           {Object.entries(PRESETS).map(([key, label]) => (
             <Button
               key={key}
               size="sm"
               disabled={disabled}
               aria-pressed={activeSource === key}
-              className={activeSource === key ? 'border-brand text-brand' : ''}
               onClick={() => onPreset(key)}
             >
               {label}
